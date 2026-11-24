@@ -1,8 +1,10 @@
 /**
  * Seed data demo LMS SMK Citra Negara.
- * - Siswa: Rafa Arsyavin (X PPLG 2)
+ * - 6 jurusan: PPLG, Perhotelan, DKV, MPLB, TJKT, Pemasaran.
+ * - Setiap jurusan punya kelas X dan XI, mata pelajaran umum + kejuruan,
+ *   guru pengampu per mapel, dan banyak siswa.
  * - Mengisi materi, tugas, quiz, nilai, pengumuman, dan submission
- *   supaya dashboard siswa & guru tidak kosong.
+ *   supaya semua dashboard tidak kosong.
  *
  * Jalankan: npm run seed
  */
@@ -27,6 +29,102 @@ const hari = (offset: number) => {
   return d;
 };
 
+/** Nama siswa Indonesia untuk dijadikan data demo. */
+const NAMA_SISWA = [
+  'Rafa Arsyavin', 'Aisyah Putri Ramadhani', 'Bagas Dwi Saputra', 'Citra Ayu Lestari',
+  'Dimas Arya Pratama', 'Elsa Nur Fadhilah', 'Fajar Nugraha', 'Gita Maharani',
+  'Hafiz Al-Ghazali', 'Intan Permatasari', 'Joko Prasetyo', 'Kirana Melati Sari',
+  'Lukman Hakim', 'Maya Anggraini', 'Naufal Rizky Ramadhan', 'Oktaviani Dwi Rahayu',
+  'Putra Wibisana', 'Qonita Salsabila', 'Rangga Bimasakti', 'Sinta Dewi Anggraini',
+  'Tegar Adi Nugroho', 'Umi Kalsum', 'Vino Ardiansyah', 'Wulan Sari',
+  'Xena Amelia', 'Yoga Pratama', 'Zahra Aulia Putri', 'Andre Kurniawan',
+  'Bunga Cahyani', 'Cahya Nur Hidayat', 'Dinda Ayu Kartika', 'Eka Saputra',
+  'Fitri Handayani', 'Galih Permana', 'Hana Syifa Kamila', 'Ilham Maulana',
+  'Jihan Fadhilah', 'Kevin Aditya', 'Laila Ramadhani', 'Muhammad Rizki',
+  'Nabila Zahra', 'Oscar Pratama', 'Prita Wulandari', 'Reza Fahlevi',
+  'Salma Nabila', 'Taufik Hidayat', 'Ulfa Mariyam', 'Viki Firmansyah',
+  'Wahyu Setiawan', 'Yuni Astuti', 'Zaki Mubarok', 'Alifa Rahma',
+  'Bayu Segara', 'Cindi Puspita', 'Dandi Saputra', 'Emilia Zahra',
+  'Farhan Ramadhan', 'Gladis Olivia', 'Hendra Gunawan', 'Ika Puspasari',
+];
+
+/** Nama guru Indonesia. */
+const NAMA_GURU = [
+  'Irmanyah Putra', 'Siti Nurhaliza', 'Bambang Wijaya', 'Dewi Kartika',
+  'Ahmad Fauzi', 'Rina Marlina', 'Doni Prakoso', 'Sri Wahyuni',
+  'Erik Susanto', 'Fitriani Amin', 'Gunawan Saputra', 'Hesti Purwani',
+  'Indra Kusuma', 'Juli Astuti', 'Krisna Adi', 'Lestari Ningrum',
+  'Mardiyanto', 'Nia Ramadhani', 'Oki Setiawan', 'Puji Lestari',
+];
+
+const pwGuru = (i: number) => `guru${String(i + 1).padStart(2, '0')}`;
+
+/**
+ * Jurusan beserta mapel kejuruan khas SMK. Mapel umum (MTK, B. Indonesia,
+ * B. Inggris, PPKn, PAI, PJOK, Informatika) diampu guru umum untuk semua kelas.
+ */
+const JURUSAN: { major: string; nama: string; mapel: [string, string][] }[] = [
+  {
+    major: 'PPLG', nama: 'Pengembangan Perangkat Lunak dan Gim',
+    mapel: [
+      ['Pemrograman Web', 'PWEB'], ['Basis Data', 'BD'],
+      ['Pemrograman Berorientasi Objek', 'PBO'], ['Dasar-Dasar Pemrograman', 'DDP'],
+      ['Desain Antarmuka Pengguna', 'UIUX'], ['Pengembangan Gim 2D', 'GIM'],
+    ],
+  },
+  {
+    major: 'Perhotelan', nama: 'Perhotelan',
+    mapel: [
+      ['Front Office', 'FO'], ['Housekeeping', 'HK'],
+      ['Food & Beverage Product', 'FBP'], ['Food & Beverage Service', 'FBS'],
+      ['Bahasa Inggris Perhotelan', 'ENGHTL'], ['Perhotelan Dasar', 'PHD'],
+    ],
+  },
+  {
+    major: 'DKV', nama: 'Desain Komunikasi Visual',
+    mapel: [
+      ['Desain Grafika', 'DG'], ['Ilustrasi Digital', 'ILUS'],
+      ['Fotografi Digital', 'FOTO'], ['Tipografi', 'TYPO'],
+      ['Animasi 2D', 'ANIM'], ['Desain Media Interaktif', 'DMI'],
+    ],
+  },
+  {
+    major: 'MPLB', nama: 'Manajemen Perkantoran dan Layanan Bisnis',
+    mapel: [
+      ['Kearsipan', 'ARSIP'], ['Perkantoran Modern', 'PM'],
+      ['Aplikasi Perkantoran', 'APP'], ['Korespondensi Bisnis', 'KORBIS'],
+      ['Kebijaksanaan Perkantoran', 'KBK'], ['Layanan Bisnis', 'LBN'],
+    ],
+  },
+  {
+    major: 'TJKT', nama: 'Teknik Jaringan Komputer dan Telekomunikasi',
+    mapel: [
+      ['Administrasi Sistem Jaringan', 'ASJ'], ['Jaringan Dasar', 'JD'],
+      ['Teknologi Jaringan Berbasis Luas (WAN)', 'WAN'], ['Komunikasi Data', 'KD'],
+      ['Troubleshooting Jaringan', 'TRB'], ['Konfigurasi Perangkat Jaringan', 'KPJ'],
+    ],
+  },
+  {
+    major: 'Pemasaran', nama: 'Pemasaran',
+    mapel: [
+      ['Dasar-Dasar Pemasaran', 'DDPMSR'], ['Pemasaran Digital', 'PDM'],
+      ['Manajemen Penjualan', 'MJP'], ['Kewirausahaan', 'KWU'],
+      ['Penataan Produk', 'TPP'], ['Komunikasi Pemasaran', 'KPM'],
+    ],
+  },
+];
+
+/** Mapel umum kurikulum SMK. */
+const MAPEL_UM: [string, string][] = [
+  ['Matematika', 'MTK'],
+  ['Bahasa Indonesia', 'BIND'],
+  ['Bahasa Inggris', 'BING'],
+  ['PPKn', 'PKN'],
+  ['Pendidikan Agama Islam', 'PAI'],
+  ['PJOK', 'PJOK'],
+  ['Informatika', 'INF'],
+];
+
 async function main() {
   await connectDB();
 
@@ -45,242 +143,343 @@ async function main() {
   ]);
 
   // --- Akun dasar ---
-  const [admin, guru, kurikulum, kepsek] = await User.create([
+  const [admin, kurikulum, kepsek] = await User.create([
     { name: 'Administrator', email: 'admin@citra.sch.id', password: await hashPassword('admin123'), role: 'admin' },
-    { name: 'Irmanyah Putra', email: 'guru@citra.sch.id', password: await hashPassword('guru123'), role: 'guru', nip: '19880101202601' },
     { name: 'Tim Kurikulum', email: 'kurikulum@citra.sch.id', password: await hashPassword('kurikulum123'), role: 'kurikulum' },
     { name: 'Kepala Sekolah', email: 'kepsek@citra.sch.id', password: await hashPassword('kepsek123'), role: 'kepsek' },
   ]);
 
-  // --- Kelas & mata pelajaran ---
-  const kelas = await Class.create({
-    name: 'X PPLG 2',
-    level: '10',
-    major: 'PPLG',
-    academicYear: '2026/2027',
-    homeroomTeacherId: guru._id,
+  // --- Guru: 20 guru. Guru #0 = akun demo utama (guru@citra.sch.id / guru123).
+  // Guru pertama tiap mapel diampu bergiliran dari daftar guru.
+  const gurus = [];
+  for (let i = 0; i < NAMA_GURU.length; i++) {
+    gurus.push(await User.create({
+      name: NAMA_GURU[i],
+      email: i === 0 ? 'guru@citra.sch.id' : `guru${i + 1}@citra.sch.id`,
+      password: await hashPassword(i === 0 ? 'guru123' : pwGuru(i)),
+      role: 'guru',
+      nip: `1980${String((i % 12) + 1).padStart(2, '0')}${String((i % 28) + 1).padStart(2, '0')}2026${String(i + 1).padStart(2, '0')}`,
+      phone: `0812${String(30000000 + i * 123457).slice(0, 8)}`,
+    }));
+}
+
+// --- Kelas: tiap jurusan punya kelas X dan XI → 12 kelas ---
+const kelasByMajor: Record<string, any[]> = {};
+const semuaKelas: any[] = [];
+for (const j of JURUSAN) {
+  kelasByMajor[j.major] = [];
+  for (const level of ['10', '11']) {
+    const k = await Class.create({
+      name: `${level === '10' ? 'X' : 'XI'} ${j.major} 1`,
+      level,
+      major: j.major,
+      academicYear: '2026/2027',
+      homeroomTeacherId: gurus[(semuaKelas.length + 1) % gurus.length]._id,
+    });
+    kelasByMajor[j.major].push(k);
+    semuaKelas.push(k);
+  }
+}
+
+// --- Mata pelajaran: mapel umum + mapel kejuruan per jurusan ---
+// Guru pengampu: setiap mapel dapat 1 guru pengampu (bergiliran).
+const subjectMap = new Map<string, any>();
+let guruIdx = 1; // guru 0 tidak dipakai biar demo guru tetap terlihat "memegang" banyak mapel
+
+for (const [nama, kode] of MAPEL_UM) {
+  const s = await Subject.create({
+    name: nama, code: kode, teacherIds: [gurus[guruIdx % gurus.length]._id],
+    classIds: semuaKelas.map(k => k._id),
   });
+  subjectMap.set(kode, s);
+  guruIdx++;
+}
 
-  const [pweb, bd, mtk] = await Subject.create([
-    { name: 'Pemrograman Web', code: 'PWEB', teacherIds: [guru._id], classIds: [kelas._id] },
-    { name: 'Basis Data', code: 'BD', teacherIds: [guru._id], classIds: [kelas._id] },
-    { name: 'Matematika', code: 'MTK', teacherIds: [guru._id], classIds: [kelas._id] },
-  ]);
+for (const j of JURUSAN) {
+  for (const [nama, kode] of j.mapel) {
+    const s = await Subject.create({
+      name: nama, code: kode, teacherIds: [gurus[guruIdx % gurus.length]._id],
+      classIds: kelasByMajor[j.major].map(k => k._id),
+    });
+    subjectMap.set(kode, s);
+    guruIdx++;
+  }
+}
 
-  // --- Siswa ---
-  const siswa = await User.create({
-    name: 'Rafa Arsyavin',
-    email: 'siswa@citra.sch.id',
-    password: await hashPassword('siswa123'),
+// Mapel demo tambahan untuk guru utama (guru@citra.sch.id) di PPLG X
+const kelasDemo = kelasByMajor['PPLG'][0];
+const pweb = subjectMap.get('PWEB');
+const bd = subjectMap.get('BD');
+// Pastikan guru demo mengampu PWEB & BD di kelas demo
+await Subject.findByIdAndUpdate(pweb._id, { $addToSet: { teacherIds: gurus[0]._id } });
+await Subject.findByIdAndUpdate(bd._id, { $addToSet: { teacherIds: gurus[0]._id } });
+
+// --- Siswa: 60 siswa, dibagi merata ke 12 kelas (5 siswa per kelas) ---
+// Siswa pertama = akun demo utama (siswa@citra.sch.id / siswa123, X PPLG 1).
+const siswaList: any[] = [];
+for (let i = 0; i < NAMA_SISWA.length; i++) {
+  const kelas = semuaKelas[i % semuaKelas.length];
+  siswaList.push(await User.create({
+    name: NAMA_SISWA[i],
+    email: i === 0 ? 'siswa@citra.sch.id' : `siswa${i + 1}@citra.sch.id`,
+    password: await hashPassword(i === 0 ? 'siswa123' : `siswa${String(i + 1).padStart(2, '0')}`),
     role: 'siswa',
-    nis: '102026001',
+    nis: `${kelas.level === '10' ? '10' : '11'}2026${String((i % 12) + 1).padStart(3, '0')}${String(i + 1).padStart(2, '0')}`,
     classId: kelas._id,
+  }));
+}
+
+const siswa = siswaList[0];
+
+// --- Materi: beberapa materi per jurusan, ditulis guru pengampu mapel tsb ---
+const MATERI: Record<string, { title: string; desc: string; link: string }[]> = {
+  PWEB: [
+    { title: 'HTML Dasar: Struktur Halaman Web', desc: 'Pengenalan tag HTML, elemen head dan body, serta membuat halaman web pertama.', link: 'https://developer.mozilla.org/id/docs/Web/HTML' },
+    { title: 'CSS Dasar: Layout dengan Flexbox', desc: 'Mengatur tata letak halaman memakai display flex, justify-content, dan align-items.', link: 'https://developer.mozilla.org/id/docs/Web/CSS/CSS_flexible_box_layout' },
+  ],
+  BD: [
+    { title: 'Pengenalan Basis Data Relasional', desc: 'Konsep tabel, primary key, foreign key, serta contoh relasi antar tabel.', link: 'https://www.w3schools.com/sql_intro.asp' },
+  ],
+  ASJ: [
+    { title: 'Instalasi Debian Server', desc: 'Langkah instalasi Linux Debian sebagai server jaringan, mulai partisi hingga konfigurasi IP.', link: 'https://wiki.debian.org' },
+  ],
+  DG: [
+    { title: 'Mengenal Tools Adobe Illustrator', desc: 'Perkenalan workspace, pen tool, dan teknik vector dasar untuk desain grafis.', link: 'https://helpx.adobe.com/illustrator' },
+  ],
+  FO: [
+    { title: 'Prosedur Check-in Tamu Hotel', desc: 'Alur penerimaan tamu, verifikasi identitas, dan pemberian kunci kamar.', link: 'https://www.hospitalitynet.org' },
+  ],
+  ARSIP: [
+    { title: 'Sistem Penomoran dan Kearsipan', desc: 'Metode abjad, angka, dan subjek dalam penataan arsip perkantoran.', link: 'https://anri.go.id' },
+  ],
+  PDM: [
+    { title: 'Strategi Pemasaran di Media Sosial', desc: 'Memilih platform, menyusun konten kalender, dan mengukur engagement.', link: 'https://business.instagram.com' },
+  ],
+};
+
+const materialDocs: any[] = [];
+for (const [kode, list] of Object.entries(MATERI)) {
+  const subj = subjectMap.get(kode);
+  if (!subj) continue;
+  for (const m of list) {
+    materialDocs.push({
+      title: m.title, description: m.desc, link: m.link,
+      teacherId: subj.teacherIds[0], subjectId: subj._id,
+      classIds: subj.classIds,
+    });
+  }
+}
+// Materi tambahan guru demo di kelas demo
+materialDocs.push({
+  title: 'JavaScript Dasar: Variabel & Fungsi',
+  description: 'Mengenal let/const, tipe data primitif, dan membuat function untuk logika sederhana.',
+  link: 'https://developer.mozilla.org/id/docs/Web/JavaScript/Guide',
+  teacherId: gurus[0]._id, subjectId: pweb._id, classIds: [kelasDemo._id],
+});
+materialDocs.push({
+  title: 'Operasi Matriks',
+  description: 'Penjumlahan, perkalian, dan transpose matriks beserta contoh soal.',
+  link: 'https://www.khanacademy.org/math/precalculus',
+  teacherId: subjectMap.get('MTK').teacherIds[0], subjectId: subjectMap.get('MTK')._id, classIds: [kelasDemo._id],
+});
+await Material.create(materialDocs);
+
+// --- Tugas & proyek ---
+const tugasDocs = [
+  {
+    title: 'Tugas 1: Membuat Halaman Profil HTML',
+    description: 'Buat halaman profil sederhana memakai HTML lengkap dengan foto, biodata, dan tautan.',
+    dueDate: hari(5), teacherId: gurus[0]._id, subjectId: pweb._id, classIds: [kelasDemo._id],
+    attachmentUrl: 'https://classroom.google.com',
+  },
+  {
+    title: 'Proyek 1: Website Portofolio',
+    description: 'Bangun website portofolio 1 halaman memakai HTML + CSS Flexbox. Kumpulkan dalam bentuk link.',
+    dueDate: hari(12), teacherId: gurus[0]._id, subjectId: pweb._id, classIds: [kelasDemo._id],
+  },
+  {
+    title: 'Tugas 2: Query SELECT & WHERE',
+    description: 'Kerjakan 10 soal query pada database sekolah yang sudah disediakan guru.',
+    dueDate: hari(3), teacherId: gurus[0]._id, subjectId: bd._id, classIds: [kelasDemo._id],
+  },
+  {
+    title: 'Praktik: Konfigurasi IP Address & Subnetting',
+    description: 'Konfigurasikan IP statis pada PC lab dan hitung subnet sesuai soal yang diberikan.',
+    dueDate: hari(6), teacherId: subjectMap.get('JD').teacherIds[0], subjectId: subjectMap.get('JD')._id,
+    classIds: kelasByMajor['TJKT'],
+  },
+  {
+    title: 'Proyek: Desain Poster Event Sekolah',
+    description: 'Buat poster A3 untuk event sekolah memakai Illustrator/Photoshop, kumpulkan format PNG + vector.',
+    dueDate: hari(9), teacherId: subjectMap.get('DG').teacherIds[0], subjectId: subjectMap.get('DG')._id,
+    classIds: kelasByMajor['DKV'],
+  },
+  {
+    title: 'Roleplay: Simulasi Check-in Front Office',
+    description: 'Praktik langsung prosedur check-in dengan pasangan. Dinilai dari sikap, ketepatan, dan keramahan.',
+    dueDate: hari(8), teacherId: subjectMap.get('FO').teacherIds[0], subjectId: subjectMap.get('FO')._id,
+    classIds: kelasByMajor['Perhotelan'],
+  },
+  {
+    title: 'Tugas: Menyusun Arsip Tata Usaha',
+    description: 'Susun arsip surat masuk dengan metode abjad sesuai pedoman yang dibagikan guru.',
+    dueDate: hari(7), teacherId: subjectMap.get('ARSIP').teacherIds[0], subjectId: subjectMap.get('ARSIP')._id,
+    classIds: kelasByMajor['MPLB'],
+  },
+  {
+    title: 'Proyek: Rencana Konten Pemasaran Digital',
+    description: 'Susun konten kalender 2 pekan untuk sebuah produk UMKM beserta mockup postingannya.',
+    dueDate: hari(10), teacherId: subjectMap.get('PDM').teacherIds[0], subjectId: subjectMap.get('PDM')._id,
+    classIds: kelasByMajor['Pemasaran'],
+  },
+  {
+    title: 'Latihan: Operasi Matriks',
+    description: 'Selesaikan 15 soal penjumlahan dan perkalian matriks pada buku latihan.',
+    dueDate: hari(7), teacherId: subjectMap.get('MTK').teacherIds[0], subjectId: subjectMap.get('MTK')._id,
+    classIds: [kelasDemo._id],
+  },
+];
+const tugasList = await Assignment.create(tugasDocs);
+const tugasHtml = tugasList[0];
+const tugasSql = tugasList[2];
+
+// --- Quiz & ujian ---
+await Quiz.create([
+  {
+    title: 'Quiz 1: Dasar HTML', description: '10 soal pilihan ganda seputar tag dan struktur HTML.',
+    type: 'quiz', teacherId: gurus[0]._id, subjectId: pweb._id, classIds: [kelasDemo._id],
+    duration: 20, published: true,
+    questions: [
+      { question: 'Tag HTML untuk membuat judul terbesar adalah?', options: ['<h1>', '<head>', '<big>', '<title>'], answer: 0, points: 10 },
+      { question: 'Atribut untuk menyisipkan alamat gambar adalah?', options: ['href', 'src', 'link', 'url'], answer: 1, points: 10 },
+      { question: 'Tag untuk membuat tautan adalah?', options: ['<link>', '<a>', '<url>', '<ref>'], answer: 1, points: 10 },
+    ],
+  },
+  {
+    title: 'Quiz 2: Dasar CSS', description: 'Soal seputar selector dan properti CSS umum.',
+    type: 'quiz', teacherId: gurus[0]._id, subjectId: pweb._id, classIds: [kelasDemo._id],
+    duration: 20, published: true,
+    questions: [
+      { question: 'Properti untuk mengubah warna teks adalah?', options: ['color', 'background-color', 'font-style', 'text-align'], answer: 0, points: 10 },
+      { question: 'Selector id pada CSS diawali dengan?', options: ['.', '#', '@', '*'], answer: 1, points: 10 },
+    ],
+  },
+  {
+    title: 'Ujian Tengah Semester: Basis Data', description: 'Ujian tertulis daring materi tabel, relasi, dan query dasar.',
+    type: 'ujian', teacherId: gurus[0]._id, subjectId: bd._id, classIds: [kelasDemo._id],
+    duration: 60, published: true,
+    questions: [
+      { question: 'Perintah untuk menampilkan seluruh data pada tabel adalah?', options: ['SELECT * FROM tabel', 'SHOW tabel', 'GET tabel', 'OPEN tabel'], answer: 0, points: 20 },
+      { question: 'Primary key berfungsi untuk?', options: ['Menghapus baris', 'Menjamin nilai unik tiap baris', 'Mengurutkan data', 'Menyimpan gambar'], answer: 1, points: 20 },
+    ],
+  },
+  {
+    title: 'Quiz: Subnetting Dasar', description: 'Soal perhitungan subnet mask dan host.',
+    type: 'quiz', teacherId: subjectMap.get('JD').teacherIds[0], subjectId: subjectMap.get('JD')._id,
+    classIds: kelasByMajor['TJKT'], duration: 30, published: true,
+    questions: [
+      { question: 'Berapa jumlah host pada subnet /24?', options: ['254', '256', '128', '512'], answer: 0, points: 10 },
+      { question: 'Subnet mask dari /26 adalah?', options: ['255.255.255.192', '255.255.255.0', '255.255.0.0', '255.255.255.224'], answer: 0, points: 10 },
+    ],
+  },
+]);
+
+// --- Nilai: tiap siswa mendapat nilai untuk 3-5 mapel kelasnya ---
+const nilai = (assignment: number, quiz: number, exam: number) => ({
+  assignment, quiz, exam,
+  final: Math.round(assignment * 0.3 + quiz * 0.3 + exam * 0.4),
+});
+const gradeDocs: any[] = [];
+for (const s of siswaList) {
+  const kelas = semuaKelas.find(k => String(k._id) === String(s.classId))!;
+  const subjKelas = [...subjectMap.values()].filter(x =>
+    x.classIds.some((c: any) => String(c) === String(kelas._id)),
+  ).slice(0, 5);
+  for (const subj of subjKelas) {
+    gradeDocs.push({
+      studentId: s._id, subjectId: subj._id, classId: kelas._id,
+      teacherId: subj.teacherIds[0],
+      ...nilai(70 + Math.floor(Math.random() * 31), 65 + Math.floor(Math.random() * 36), 60 + Math.floor(Math.random() * 41)),
+    });
+  }
+}
+// Nilai pasti bagus untuk siswa demo
+await Grade.create(gradeDocs);
+await Grade.updateOne(
+  { studentId: siswa._id, subjectId: pweb._id },
+  { $set: { ...nilai(88, 90, 85), final: Math.round(88 * 0.3 + 90 * 0.3 + 85 * 0.4) } },
+);
+await Grade.updateOne(
+  { studentId: siswa._id, subjectId: bd._id },
+  { $set: { ...nilai(80, 85, 78), final: Math.round(80 * 0.3 + 85 * 0.3 + 78 * 0.4) } },
+);
+
+// --- Pengumuman ---
+await Announcement.create([
+  {
+    title: 'Jadwal Ujian Tengah Semester',
+    content: 'UTS dimulai Senin pekan depan. Pastikan semua tugas sudah dikumpulkan sebelum Jumat.',
+    authorId: gurus[0]._id,
+    targetRoles: ['siswa', 'guru', 'kurikulum', 'kepsek'],
+    classIds: semuaKelas.map(k => k._id),
+  },
+  {
+    title: 'Pengumpulan Proyek Website Portofolio',
+    content: 'Proyek dikumpulkan dalam bentuk link website, bukan file. Pastikan website dapat diakses publik.',
+    authorId: gurus[0]._id, targetRoles: ['siswa'], classIds: [kelasDemo._id],
+  },
+  {
+    title: 'Pemeliharaan Server Laboratorium',
+    content: 'Lab komputer akan ditutup Sabtu pukul 08.00–12.00 untuk pemeliharaan rutin.',
+    authorId: admin._id, targetRoles: ['siswa', 'guru'],
+  },
+  {
+    title: 'Pekan Industry Class (Kelas Industri)',
+    content: 'Seluruh siswa kelas XI mengikuti kelas industri bersama praktisi, cek jadwal di ruang kurikulum.',
+    authorId: kurikulum._id, targetRoles: ['siswa', 'guru'],
+  },
+  {
+    title: 'Laporan Hasil Supervisi Pembelajaran',
+    content: 'Terima kasih atas kerja keras seluruh guru. Laporan supervisi dapat diambil di ruang kepala sekolah.',
+    authorId: kepsek._id, targetRoles: ['guru', 'kurikulum'],
+  },
+]);
+
+// --- Pengumpulan tugas & percobaan quiz (supaya dashboard guru juga berisi) ---
+const submissionDocs: any[] = [];
+for (const s of siswaList.slice(0, 12)) {
+  submissionDocs.push({
+    assignmentId: tugasHtml._id, studentId: s._id,
+    answerText: 'Halaman profil HTML sudah saya buat dan unggah ke Google Classroom.',
+    fileUrl: 'https://classroom.google.com',
+    score: 70 + Math.floor(Math.random() * 25),
+    feedback: 'Struktur HTML rapi. Tambahkan atribut alt pada gambar.',
+    submittedAt: hari(-Math.floor(Math.random() * 5) - 1),
   });
+}
+submissionDocs.push({
+  assignmentId: tugasSql._id, studentId: siswa._id,
+  answerText: 'Query SELECT dan WHERE sudah dikerjakan di lab, lampiran berupa screenshot.',
+  fileUrl: 'https://drive.google.com', score: 80,
+  feedback: 'Query benar, perhatikan penggunaan alias.',
+  submittedAt: hari(-1),
+});
+await Submission.create(submissionDocs);
 
-  // --- Materi (terlihat oleh siswa karena classIds berisi kelasnya) ---
-  await Material.create([
-    {
-      title: 'HTML Dasar: Struktur Halaman Web',
-      description: 'Pengenalan tag HTML, elemen head dan body, serta membuat halaman web pertama.',
-      link: 'https://developer.mozilla.org/id/docs/Web/HTML',
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'CSS Dasar: Layout dengan Flexbox',
-      description: 'Mengatur tata letak halaman memakai display flex, justify-content, dan align-items.',
-      link: 'https://developer.mozilla.org/id/docs/Web/CSS/CSS_flexible_box_layout',
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'JavaScript Dasar: Variabel & Fungsi',
-      description: 'Mengenal let/const, tipe data primitif, dan membuat function untuk logika sederhana.',
-      link: 'https://developer.mozilla.org/id/docs/Web/JavaScript/Guide',
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'Pengenalan Basis Data Relasional',
-      description: 'Konsep tabel, primary key, foreign key, serta contoh relasi antar tabel.',
-      link: 'https://www.w3schools.com/sql/sql_intro.asp',
-      teacherId: guru._id,
-      subjectId: bd._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'SELECT, WHERE, dan ORDER BY',
-      description: 'Menampilkan data dengan kondisi dan mengurutkan hasil query.',
-      link: 'https://www.w3schools.com/sql/sql_where.asp',
-      teacherId: guru._id,
-      subjectId: bd._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'Operasi Matriks',
-      description: 'Penjumlahan, perkalian, dan transpose matriks beserta contoh soal.',
-      link: 'https://www.khanacademy.org/math/precalculus',
-      teacherId: guru._id,
-      subjectId: mtk._id,
-      classIds: [kelas._id],
-    },
-  ]);
+const quizPertama = await Quiz.findOne({ title: 'Quiz 1: Dasar HTML' });
+await QuizAttempt.create(
+  siswaList.slice(0, 8).map((s, i) => ({
+    quizId: quizPertama!._id, studentId: s._id,
+    answers: [0, 1, 1], score: 66 + i * 4, submittedAt: hari(-(i + 1)),
+  })),
+);
 
-  // --- Tugas & proyek ---
-  const [tugasHtml, tugasSql, tugasMatriks] = await Assignment.create([
-    {
-      title: 'Tugas 1: Membuat Halaman Profil HTML',
-      description: 'Buat halaman profil sederhana memakai HTML lengkap dengan foto, biodata, dan tautan.',
-      dueDate: hari(5),
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-      attachmentUrl: 'https://classroom.google.com',
-    },
-    {
-      title: 'Proyek 1: Website Portofolio',
-      description: 'Bangun website portofolio 1 halaman memakai HTML + CSS Flexbox. Kumpulkan dalam bentuk link.',
-      dueDate: hari(12),
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'Tugas 2: Query SELECT & WHERE',
-      description: 'Kerjakan 10 soal query pada database sekolah yang sudah disediakan guru.',
-      dueDate: hari(3),
-      teacherId: guru._id,
-      subjectId: bd._id,
-      classIds: [kelas._id],
-    },
-    {
-      title: 'Latihan: Operasi Matriks',
-      description: 'Selesaikan 15 soal penjumlahan dan perkalian matriks pada buku latihan.',
-      dueDate: hari(7),
-      teacherId: guru._id,
-      subjectId: mtk._id,
-      classIds: [kelas._id],
-    },
-  ]);
-
-  // --- Quiz & ujian ---
-  await Quiz.create([
-    {
-      title: 'Quiz 1: Dasar HTML',
-      description: '10 soal pilihan ganda seputar tag dan struktur HTML.',
-      type: 'quiz',
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-      duration: 20,
-      published: true,
-      questions: [
-        { question: 'Tag HTML untuk membuat judul terbesar adalah?', options: ['<h1>', '<head>', '<big>', '<title>'], answer: 0, points: 10 },
-        { question: 'Atribut untuk menyisipkan alamat gambar adalah?', options: ['href', 'src', 'link', 'url'], answer: 1, points: 10 },
-        { question: 'Tag untuk membuat tautan adalah?', options: ['<link>', '<a>', '<url>', '<ref>'], answer: 1, points: 10 },
-      ],
-    },
-    {
-      title: 'Quiz 2: Dasar CSS',
-      description: 'Soal seputar selector dan properti CSS umum.',
-      type: 'quiz',
-      teacherId: guru._id,
-      subjectId: pweb._id,
-      classIds: [kelas._id],
-      duration: 20,
-      published: true,
-      questions: [
-        { question: 'Properti untuk mengubah warna teks adalah?', options: ['color', 'background-color', 'font-style', 'text-align'], answer: 0, points: 10 },
-        { question: 'Selector id pada CSS diawali dengan?', options: ['.', '#', '@', '*'], answer: 1, points: 10 },
-      ],
-    },
-    {
-      title: 'Ujian Tengah Semester: Basis Data',
-      description: 'Ujian tertulis daring materi tabel, relasi, dan query dasar.',
-      type: 'ujian',
-      teacherId: guru._id,
-      subjectId: bd._id,
-      classIds: [kelas._id],
-      duration: 60,
-      published: true,
-      questions: [
-        { question: 'Perintah untuk menampilkan seluruh data pada tabel adalah?', options: ['SELECT * FROM tabel', 'SHOW tabel', 'GET tabel', 'OPEN tabel'], answer: 0, points: 20 },
-        { question: 'Primary key berfungsi untuk?', options: ['Menghapus baris', 'Menjamin nilai unik tiap baris', 'Mengurutkan data', 'Menyimpan gambar'], answer: 1, points: 20 },
-      ],
-    },
-  ]);
-
-  // --- Nilai siswa ---
-  const nilai = (assignment: number, quiz: number, exam: number) => ({
-    assignment,
-    quiz,
-    exam,
-    final: Math.round(assignment * 0.3 + quiz * 0.3 + exam * 0.4),
-  });
-  await Grade.create([
-    { studentId: siswa._id, subjectId: pweb._id, classId: kelas._id, teacherId: guru._id, ...nilai(88, 90, 85) },
-    { studentId: siswa._id, subjectId: bd._id, classId: kelas._id, teacherId: guru._id, ...nilai(80, 85, 78) },
-    { studentId: siswa._id, subjectId: mtk._id, classId: kelas._id, teacherId: guru._id, ...nilai(75, 82, 80) },
-  ]);
-
-  // --- Pengumuman ---
-  await Announcement.create([
-    {
-      title: 'Jadwal Ujian Tengah Semester',
-      content: 'UTS dimulai Senin pekan depan. Pastikan semua tugas sudah dikumpulkan sebelum Jumat.',
-      authorId: guru._id,
-      targetRoles: ['siswa', 'guru', 'kurikulum', 'kepsek'],
-      classIds: [kelas._id],
-    },
-    {
-      title: 'Pengumpulan Proyek Website Portofolio',
-      content: 'Proyek dikumpulkan dalam bentuk link website, bukan file. Pastikan website dapat diakses publik.',
-      authorId: guru._id,
-      targetRoles: ['siswa'],
-      classIds: [kelas._id],
-    },
-    {
-      title: 'Pemeliharaan Server Laboratorium',
-      content: 'Lab komputer akan ditutup Sabtu pukul 08.00–12.00 untuk pemeliharaan rutin.',
-      authorId: admin._id,
-      targetRoles: ['siswa', 'guru'],
-    },
-  ]);
-
-  // --- Pengumpulan tugas & percobaan quiz (supaya dashboard guru juga berisi) ---
-  await Submission.create([
-    {
-      assignmentId: tugasHtml._id,
-      studentId: siswa._id,
-      answerText: 'Halaman profil HTML sudah saya buat dan unggah ke Google Classroom.',
-      fileUrl: 'https://classroom.google.com',
-      score: 88,
-      feedback: 'Struktur HTML rapi. Tambahkan atribut alt pada gambar.',
-      submittedAt: hari(-2),
-    },
-    {
-      assignmentId: tugasSql._id,
-      studentId: siswa._id,
-      answerText: 'Query SELECT dan WHERE sudah dikerjakan di lab, lampiran berupa screenshot.',
-      fileUrl: 'https://drive.google.com',
-      score: 80,
-      feedback: 'Query benar, perhatikan penggunaan alias.',
-      submittedAt: hari(-1),
-    },
-  ]);
-
-  await QuizAttempt.create([
-    { quizId: (await Quiz.findOne({ title: 'Quiz 1: Dasar HTML' }))!._id, studentId: siswa._id, answers: [0, 1, 1], score: 100, submittedAt: hari(-3) },
-  ]);
-
-  console.log('Seed selesai.');
-  console.log('Akun: admin/guru/siswa/kurikulum/kepsek sesuai README.');
-  console.log('Siswa demo: Rafa Arsyavin (siswa@citra.sch.id / siswa123)');
-  console.log(`Data terisi: ${await Material.countDocuments()} materi, ${await Assignment.countDocuments()} tugas, ${await Quiz.countDocuments()} quiz, ${await Grade.countDocuments()} nilai.`);
-  process.exit(0);
+console.log('Seed selesai.');
+console.log('Akun dasar: admin@guru/siswa/kurikulum/kepsek @citra.sch.id (admin123/guru123/siswa123/kurikulum123/kepsek123)');
+console.log(`Guru: ${await User.countDocuments({ role: 'guru' })} — login guru lain: guru2@citra.sch.id / guru02 dst.`);
+console.log(`Siswa: ${await User.countDocuments({ role: 'siswa' })} — login siswa lain: siswa2@citra.sch.id / siswa02 dst.`);
+console.log(`Kelas: ${await Class.countDocuments()}, Mapel: ${await Subject.countDocuments()}, Materi: ${await Material.countDocuments()}, Tugas: ${await Assignment.countDocuments()}, Quiz: ${await Quiz.countDocuments()}, Nilai: ${await Grade.countDocuments()}.`);
+process.exit(0);
 }
 
 main().catch((e) => {
