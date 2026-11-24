@@ -4,7 +4,7 @@ export default function Page() {
   return (
     <DataPage
       title="Mata Pelajaran"
-      description="Kelola daftar mata pelajaran."
+      description="Kelola daftar mata pelajaran beserta deskripsi dan guru pengampunya."
       endpoint="/api/subjects"
       canCreate canEdit canDelete
       createLabel="Tambah Mapel"
@@ -18,6 +18,7 @@ export default function Page() {
         { key: 'name', label: 'Mata Pelajaran' },
         { key: 'code', label: 'Kode' },
         { key: 'description', label: 'Deskripsi' },
+        { key: 'teacherIds', label: 'Guru Pengampu' },
       ]}
     />
   );

@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "tsx scripts/dev.ts",
+    "dev:next": "next dev",
+    "dev:old": "next dev",
     "build": "next build",
     "start": "next start",
     "seed": "tsx scripts/seed.ts",

@@ -1,19 +1,12 @@
 import DataPage from '@/components/DataPage';
 
-const ROLES = [
-  { value: 'admin', label: 'Administrator' },
-  { value: 'guru', label: 'Guru' },
-  { value: 'kurikulum', label: 'Kurikulum' },
-  { value: 'kepsek', label: 'Kepala Sekolah' },
-  { value: 'siswa', label: 'Siswa' },
-];
-
 export default function Page() {
   return (
     <DataPage
       title="Manajemen Guru"
       description="Kelola data guru dan akun pengajar."
       endpoint="/api/users"
+      fixedQuery="role=guru,role=kurikulum,role=kepsek"
       canCreate canEdit canDelete
       createLabel="Tambah Guru"
       idKey="name"
@@ -25,7 +18,11 @@ export default function Page() {
         { name: 'password', label: 'Password', type: 'password', requiredOnCreate: true },
         { name: 'nip', label: 'NIP' },
         { name: 'phone', label: 'No. HP' },
-        { name: 'role', label: 'Role', options: ROLES },
+        { name: 'role', label: 'Role', options: [
+          { value: 'guru', label: 'Guru' },
+          { value: 'kurikulum', label: 'Kurikulum' },
+          { value: 'kepsek', label: 'Kepala Sekolah' },
+        ] },
       ]}
       columns={[
         { key: 'name', label: 'Nama' },

@@ -35,13 +35,15 @@ type Props = {
   searchPlaceholder?: string;
   /** Nilai awal untuk pilihan kolom pencarian. */
   defaultSearchColumn?: string;
+  /** Query tambahan yang ditempel di endpoint, mis. "role=siswa" supaya tabel hanya menampilkan role itu. */
+  fixedQuery?: string;
 };
 
 export default function DataPage({
   title, endpoint, description, columns,
   canCreate = false, canEdit = false, canDelete = false,
   createLabel = 'Tambah', fields = [], defaults = {}, idKey = 'name',
-  searchPlaceholder, defaultSearchColumn = '',
+  searchPlaceholder, defaultSearchColumn = '', fixedQuery = '',
 }: Props) {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +59,8 @@ export default function DataPage({
 
   async function load() {
     try {
-      const r = await fetch(endpoint);
+      const url = fixedQuery ? `${endpoint}?${fixedQuery}` : endpoint;
+      const r = await fetch(url);
       const d = await r.json();
       if (!r.ok) { setLoadError(d.error || 'Gagal memuat data'); setLoading(false); return; }
       setLoadError('');

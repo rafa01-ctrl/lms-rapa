@@ -22,6 +22,60 @@ import Submission from '../models/Submission';
 import QuizAttempt from '../models/QuizAttempt';
 import { hashPassword } from '../lib/auth';
 
+/** Deskripsi singkat tiap mapel kejuruan & umum, biar kolom Deskripsi tidak kosong. */
+const DESKRIPSI_MAPEL: Record<string, string> = {
+  // PPLG
+  PWEB: 'Belajar membangun halaman web dengan HTML, CSS, dan JavaScript mulai dari struktur dasar hingga layout responsif.',
+  BD: 'Mengenal konsep basis data relasional, perancangan tabel, dan penguasaan query SQL untuk mengelola data.',
+  PBO: 'Dasar pemrograman berorientasi objek: class, object, inheritance, dan penerapannya dalam studi kasus aplikasi.',
+  DDP: 'Pengenalan logika, algoritma, dan dasar penulisan program untuk pemula.',
+  UIUX: 'Merancang antarmuka pengguna yang mudah dipakai: wireframe, prototyping, dan prinsip desain.',
+  GIM: 'Dasar pengembangan gim 2D: game loop, sprite, level design, dan publikasi gim sederhana.',
+  // Perhotelan
+  FO: 'Prosedur penerimaan tamu, check-in/check-out, reservasi, dan pelayanan front office hotel.',
+  HK: 'Pengelolaan kebersihan kamar dan area publik hotel beserta standar layanannya.',
+  FBP: 'Teknik dasar mengolah makanan: food product, higiene, dan standar dapur hotel.',
+  FBS: 'Teknik penyajian makanan dan minuman di restoran serta tata cara pelayanan yang baik.',
+  ENGHTL: 'Penguatan bahasa Inggris untuk komunikasi pelayanan perhotelan dengan tamu.',
+  PHD: 'Pengenalan industri perhotelan, struktur organisasi hotel, dan etika pelayanan.',
+  // DKV
+  DG: 'Menguasai aplikasi desain grafis: komposisi, warna, dan pembuatan media promosi.',
+  ILUS: 'Teknik menggambar digital dengan tablet: sketsa, coloring, dan gaya ilustrasi.',
+  FOTO: 'Teknik dasar fotografi: komposisi, pencahayaan, dan pengolahan foto digital.',
+  TYPO: 'Pengenalan tipografi: anatomi huruf, pemilihan font, dan penerapannya dalam desain.',
+  ANIM: 'Prinsip dasar animasi 2D: timeline, keyframe, dan produksi animasi pendek.',
+  DMI: 'Perancangan media interaktif seperti presentasi digital, aplikasi multimedia, dan UI sederhana.',
+  // MPLB
+  ARSIP: 'Sistem penyimpanan dan penataan arsip perkantoran dengan metode abjad, angka, dan subjek.',
+  PM: 'Praktik administrasi perkantoran modern: agenda, notulen, dan koordinasi kantor.',
+  APP: 'Penggunaan aplikasi perkantoran (Word, Excel, Presentasi) untuk pekerjaan administrasi.',
+  KORBIS: 'Teknik menyusun surat-menyurat bisnis resmi beserta format dan etikanya.',
+  KBK: 'Etika kerja, komunikasi kantor, dan tata krama layanan bisnis.',
+  LBN: 'Pengenalan layanan bisnis: customer service, pengelolaan pesanan, dan hubungan pelanggan.',
+  // TJKT
+  ASJ: 'Instalasi dan administrasi server: konfigurasi layanan jaringan pada sistem operasi server.',
+  JD: 'Dasar-dasar jaringan komputer: topologi, perangkat jaringan, dan pengalamatan IP.',
+  WAN: 'Konsep jaringan luas (WAN), teknologi konektivitas antar-lokasi, dan konfigurasinya.',
+  KD: 'Proses pertukaran data antar perangkat: protokol, media transmisi, dan encoding.',
+  TRB: 'Metode diagnosis dan perbaikan gangguan jaringan secara sistematis.',
+  KPJ: 'Praktik konfigurasi router, switch, dan perangkat jaringan lainnya.',
+  // Pemasaran
+  DDPMSR: 'Konsep dasar pemasaran: kebutuhan pasar, segmentasi, dan bauran pemasaran.',
+  PDM: 'Strategi promosi di media sosial dan digital: konten, iklan, dan analitik.',
+  MJP: 'Teknik penjualan, komunikasi dengan pelanggan, dan manajemen target penjualan.',
+  KWU: 'Menumbuhkan pola pikir wirausaha: ide bisnis, penyusunan rencana usaha, dan keuangan sederhana.',
+  TPP: 'Teknik display dan penataan produk agar menarik di rak maupun etalase digital.',
+  KPM: 'Perencanaan dan evaluasi komunikasi pemasaran: iklan, promosi, dan hubungan masyarakat.',
+  // Umum
+  MTK: 'Penguatan logika matematis: aljabar, fungsi, statistika, dan penerapannya sehari-hari.',
+  BIND: 'Peningkatan kemampuan berbahasa Indonesia yang baik dan benar, sastra, dan menulis kreatif.',
+  BING: 'Pengembangan keterampilan menyimak, berbicara, membaca, dan menulis dalam bahasa Inggris.',
+  PKN: 'Pendidikan kewargaan: hak dan kewajiban warga negara serta sikap berdemokrasi.',
+  PAI: 'Pendidikan agama dan akhlak mulia untuk membentuk karakter siswa.',
+  PJOK: 'Kebugaran jasmani, olahraga, dan kesehatan untuk membangun tubuh yang sehat.',
+  INF: 'Pengenalan teknologi informasi: pengolahan data, algoritma, dan dampak teknologi.',
+};
+
 const hari = (offset: number) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
@@ -125,7 +179,7 @@ const MAPEL_UM: [string, string][] = [
   ['Informatika', 'INF'],
 ];
 
-async function main() {
+export async function seed() {
   await connectDB();
 
   // Reset seluruh data demo supaya seed bisa dijalankan berulang
@@ -174,12 +228,17 @@ for (const j of JURUSAN) {
       level,
       major: j.major,
       academicYear: '2026/2027',
+      // Wali kelas: guru yang sama mengampu agar terlihat konsisten (bukan guru demo #0)
       homeroomTeacherId: gurus[(semuaKelas.length + 1) % gurus.length]._id,
     });
     kelasByMajor[j.major].push(k);
     semuaKelas.push(k);
   }
 }
+
+// Setiap kelas punya daftar guru pengampu (diisi setelah mapel dibuat, lihat bawah).
+const kelasTeacherIds = new Map<string, Set<any>>();
+for (const k of semuaKelas) kelasTeacherIds.set(String(k._id), new Set());
 
 // --- Mata pelajaran: mapel umum + mapel kejuruan per jurusan ---
 // Guru pengampu: setiap mapel dapat 1 guru pengampu (bergiliran).
@@ -188,9 +247,12 @@ let guruIdx = 1; // guru 0 tidak dipakai biar demo guru tetap terlihat "memegang
 
 for (const [nama, kode] of MAPEL_UM) {
   const s = await Subject.create({
-    name: nama, code: kode, teacherIds: [gurus[guruIdx % gurus.length]._id],
+    name: nama, code: kode, description: DESKRIPSI_MAPEL[kode] ?? '',
+    teacherIds: [gurus[guruIdx % gurus.length]._id],
     classIds: semuaKelas.map(k => k._id),
   });
+  // Mapel umum diajar di semua kelas → catat guru pengampunya untuk semua kelas
+  for (const k of semuaKelas) kelasTeacherIds.get(String(k._id))!.add(gurus[guruIdx % gurus.length]._id);
   subjectMap.set(kode, s);
   guruIdx++;
 }
@@ -198,9 +260,12 @@ for (const [nama, kode] of MAPEL_UM) {
 for (const j of JURUSAN) {
   for (const [nama, kode] of j.mapel) {
     const s = await Subject.create({
-      name: nama, code: kode, teacherIds: [gurus[guruIdx % gurus.length]._id],
+      name: nama, code: kode, description: DESKRIPSI_MAPEL[kode] ?? '',
+      teacherIds: [gurus[guruIdx % gurus.length]._id],
       classIds: kelasByMajor[j.major].map(k => k._id),
     });
+    // Catat guru pengampu untuk tiap kelas yang diampu mapel ini
+    for (const cid of kelasByMajor[j.major]) kelasTeacherIds.get(String(cid._id))!.add(gurus[guruIdx % gurus.length]._id);
     subjectMap.set(kode, s);
     guruIdx++;
   }
@@ -213,6 +278,12 @@ const bd = subjectMap.get('BD');
 // Pastikan guru demo mengampu PWEB & BD di kelas demo
 await Subject.findByIdAndUpdate(pweb._id, { $addToSet: { teacherIds: gurus[0]._id } });
 await Subject.findByIdAndUpdate(bd._id, { $addToSet: { teacherIds: gurus[0]._id } });
+kelasTeacherIds.get(String(kelasDemo._id))!.add(gurus[0]._id);
+
+// Simpan daftar guru pengampu ke setiap kelas supaya halaman Kelas tidak kosong
+for (const k of semuaKelas) {
+  await Class.findByIdAndUpdate(k._id, { teacherIds: Array.from(kelasTeacherIds.get(String(k._id)) ?? []) });
+}
 
 // --- Siswa: 60 siswa, dibagi merata ke 12 kelas (5 siswa per kelas) ---
 // Siswa pertama = akun demo utama (siswa@citra.sch.id / siswa123, X PPLG 1).
@@ -479,10 +550,14 @@ console.log('Akun dasar: admin@guru/siswa/kurikulum/kepsek @citra.sch.id (admin1
 console.log(`Guru: ${await User.countDocuments({ role: 'guru' })} — login guru lain: guru2@citra.sch.id / guru02 dst.`);
 console.log(`Siswa: ${await User.countDocuments({ role: 'siswa' })} — login siswa lain: siswa2@citra.sch.id / siswa02 dst.`);
 console.log(`Kelas: ${await Class.countDocuments()}, Mapel: ${await Subject.countDocuments()}, Materi: ${await Material.countDocuments()}, Tugas: ${await Assignment.countDocuments()}, Quiz: ${await Quiz.countDocuments()}, Nilai: ${await Grade.countDocuments()}.`);
-process.exit(0);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// Jalankan seeding hanya kalau file ini dieksekusi langsung (npm run seed),
+// bukan saat di-import oleh script lain (mis. scripts/dev.ts).
+const isDirectRun = process.argv[1]?.replace(/\\/g, '/').includes('scripts/seed');
+if (isDirectRun) {
+  seed().then(() => process.exit(0)).catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

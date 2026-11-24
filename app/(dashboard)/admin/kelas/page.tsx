@@ -40,6 +40,7 @@ export default function Page() {
         { key: 'major', label: 'Jurusan' },
         { key: 'academicYear', label: 'Tahun Ajaran' },
         { key: 'homeroomTeacherId.name', label: 'Wali Kelas' },
+        { key: 'teacherIds', label: 'Guru Pengampu' },
       ]}
     />
   );

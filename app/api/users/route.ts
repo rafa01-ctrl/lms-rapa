@@ -19,7 +19,12 @@ export async function GET(req: Request) {
     const classId = searchParams.get('classId');
     const q: any = {};
     if (s.role === 'siswa') q._id = s.id;
-    if (role && ROLES.includes(role)) q.role = role;
+    // Bisa satu role (role=siswa) atau beberapa role dipisah koma (role=guru,kurikulum,kepsek).
+    if (role) {
+      const daftar = String(role).split(',').map(x => x.trim()).filter(x => ROLES.includes(x));
+      if (daftar.length === 1) q.role = daftar[0];
+      else if (daftar.length > 1) q.role = { $in: daftar };
+    }
     if (classId) q.classId = classId;
     const users = await User.find(q).select('-password').populate('classId', 'name level major').sort({ name: 1 }).lean();
     return ok(users);

@@ -13,7 +13,7 @@ import { fail, ok } from '@/lib/api';
 
 export async function GET() {
   try {
-    await requireRole(['admin', 'kepsek', 'kurikulum']);
+    await requireRole(['admin', 'guru', 'siswa', 'kurikulum', 'kepsek']);
   } catch {
     return fail('Tidak diizinkan', 403);
   }
