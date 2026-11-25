@@ -50,11 +50,11 @@ npm run dev
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@citra.sch.id | admin123 |
-| Guru | guru@citra.sch.id | guru123 |
-| Siswa | siswa@citra.sch.id | siswa123 |
-| Kurikulum | kurikulum@citra.sch.id | kurikulum123 |
-| Kepsek | kepsek@citra.sch.id | kepsek123 |
+| Admin | admin@gmail.com | admin123 |
+| Guru | guru@gmail.com | guru123 |
+| Siswa | siswa@gmail.com | siswa123 |
+| Kurikulum | kurikulum@gmail.com | kurikulum123 |
+| Kepsek | kepsek@gmail.com | kepsek123 |
 
 ## Catatan pengembangan
 

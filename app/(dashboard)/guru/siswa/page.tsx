@@ -11,7 +11,7 @@ export default function Page() {
     <DataPage
       title="Siswa & Kelas"
       description="Daftar siswa yang bisa Anda nilai. Pengelolaan akun siswa dilakukan oleh admin."
-      endpoint="/api/users"
+      endpoint="/api/users?role=siswa"
       idKey="name"
       searchPlaceholder="Cari siswa berdasarkan nama atau NIS..."
       columns={[

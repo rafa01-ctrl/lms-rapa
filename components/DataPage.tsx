@@ -59,7 +59,7 @@ export default function DataPage({
 
   async function load() {
     try {
-      const url = fixedQuery ? `${endpoint}?${fixedQuery}` : endpoint;
+      const url = fixedQuery ? `${endpoint}${endpoint.includes('?') ? '&' : '?'}${fixedQuery}` : endpoint;
       const r = await fetch(url);
       const d = await r.json();
       if (!r.ok) { setLoadError(d.error || 'Gagal memuat data'); setLoading(false); return; }

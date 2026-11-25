@@ -198,18 +198,18 @@ export async function seed() {
 
   // --- Akun dasar ---
   const [admin, kurikulum, kepsek] = await User.create([
-    { name: 'Administrator', email: 'admin@citra.sch.id', password: await hashPassword('admin123'), role: 'admin' },
-    { name: 'Tim Kurikulum', email: 'kurikulum@citra.sch.id', password: await hashPassword('kurikulum123'), role: 'kurikulum' },
-    { name: 'Kepala Sekolah', email: 'kepsek@citra.sch.id', password: await hashPassword('kepsek123'), role: 'kepsek' },
+    { name: 'Administrator', email: 'admin@gmail.com', password: await hashPassword('admin123'), role: 'admin' },
+    { name: 'Tim Kurikulum', email: 'kurikulum@gmail.com', password: await hashPassword('kurikulum123'), role: 'kurikulum' },
+    { name: 'Kepala Sekolah', email: 'kepsek@gmail.com', password: await hashPassword('kepsek123'), role: 'kepsek' },
   ]);
 
-  // --- Guru: 20 guru. Guru #0 = akun demo utama (guru@citra.sch.id / guru123).
+  // --- Guru: 20 guru. Guru #0 = akun demo utama (guru@gmail.com / guru123).
   // Guru pertama tiap mapel diampu bergiliran dari daftar guru.
   const gurus = [];
   for (let i = 0; i < NAMA_GURU.length; i++) {
     gurus.push(await User.create({
       name: NAMA_GURU[i],
-      email: i === 0 ? 'guru@citra.sch.id' : `guru${i + 1}@citra.sch.id`,
+      email: i === 0 ? 'guru@gmail.com' : `guru${i + 1}@gmail.com`,
       password: await hashPassword(i === 0 ? 'guru123' : pwGuru(i)),
       role: 'guru',
       nip: `1980${String((i % 12) + 1).padStart(2, '0')}${String((i % 28) + 1).padStart(2, '0')}2026${String(i + 1).padStart(2, '0')}`,
@@ -271,7 +271,7 @@ for (const j of JURUSAN) {
   }
 }
 
-// Mapel demo tambahan untuk guru utama (guru@citra.sch.id) di PPLG X
+// Mapel demo tambahan untuk guru utama (guru@gmail.com) di PPLG X
 const kelasDemo = kelasByMajor['PPLG'][0];
 const pweb = subjectMap.get('PWEB');
 const bd = subjectMap.get('BD');
@@ -286,13 +286,13 @@ for (const k of semuaKelas) {
 }
 
 // --- Siswa: 60 siswa, dibagi merata ke 12 kelas (5 siswa per kelas) ---
-// Siswa pertama = akun demo utama (siswa@citra.sch.id / siswa123, X PPLG 1).
+// Siswa pertama = akun demo utama (siswa@gmail.com / siswa123, X PPLG 1).
 const siswaList: any[] = [];
 for (let i = 0; i < NAMA_SISWA.length; i++) {
   const kelas = semuaKelas[i % semuaKelas.length];
   siswaList.push(await User.create({
     name: NAMA_SISWA[i],
-    email: i === 0 ? 'siswa@citra.sch.id' : `siswa${i + 1}@citra.sch.id`,
+    email: i === 0 ? 'siswa@gmail.com' : `siswa${i + 1}@gmail.com`,
     password: await hashPassword(i === 0 ? 'siswa123' : `siswa${String(i + 1).padStart(2, '0')}`),
     role: 'siswa',
     nis: `${kelas.level === '10' ? '10' : '11'}2026${String((i % 12) + 1).padStart(3, '0')}${String(i + 1).padStart(2, '0')}`,
@@ -546,9 +546,9 @@ await QuizAttempt.create(
 );
 
 console.log('Seed selesai.');
-console.log('Akun dasar: admin@guru/siswa/kurikulum/kepsek @citra.sch.id (admin123/guru123/siswa123/kurikulum123/kepsek123)');
-console.log(`Guru: ${await User.countDocuments({ role: 'guru' })} — login guru lain: guru2@citra.sch.id / guru02 dst.`);
-console.log(`Siswa: ${await User.countDocuments({ role: 'siswa' })} — login siswa lain: siswa2@citra.sch.id / siswa02 dst.`);
+console.log('Akun dasar: admin@guru/siswa/kurikulum/kepsek @gmail.com (admin123/guru123/siswa123/kurikulum123/kepsek123)');
+console.log(`Guru: ${await User.countDocuments({ role: 'guru' })} — login guru lain: guru2@gmail.com / guru02 dst.`);
+console.log(`Siswa: ${await User.countDocuments({ role: 'siswa' })} — login siswa lain: siswa2@gmail.com / siswa02 dst.`);
 console.log(`Kelas: ${await Class.countDocuments()}, Mapel: ${await Subject.countDocuments()}, Materi: ${await Material.countDocuments()}, Tugas: ${await Assignment.countDocuments()}, Quiz: ${await Quiz.countDocuments()}, Nilai: ${await Grade.countDocuments()}.`);
 }
 

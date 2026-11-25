@@ -1,54 +1,67 @@
 "use client";
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogIn, ArrowLeft, ShieldCheck, GraduationCap, Users, BookOpen, Landmark, Building2 } from 'lucide-react';
-
-type Role = 'admin' | 'guru' | 'kurikulum' | 'kepsek' | 'siswa';
-
-/** Akun demo per role. Dipakai untuk mengisi form otomatis + tombol login cepat. */
-const ROLES: {
-  key: Role;
-  label: string;
-  email: string;
-  password: string;
-  icon: any;
-  warna: string;
-  desc: string;
-}[] = [
-    { key: 'admin', label: 'Administrator', email: 'admin@citra.sch.id', password: 'admin123', icon: ShieldCheck, warna: '#1d4ed8', desc: 'Kelola siswa, guru, kelas, dan mata pelajaran.' },
-    { key: 'guru', label: 'Guru', email: 'guru@citra.sch.id', password: 'guru123', icon: GraduationCap, warna: '#047857', desc: 'Kelola materi, tugas, quiz, dan nilai.' },
-    { key: 'kurikulum', label: 'Kurikulum', email: 'kurikulum@citra.sch.id', password: 'kurikulum123', icon: BookOpen, warna: '#b45309', desc: 'Data guru, mapel, dan monitoring nilai.' },
-    { key: 'kepsek', label: 'Kepala Sekolah', email: 'kepsek@citra.sch.id', password: 'kepsek123', icon: Landmark, warna: '#7c3aed', desc: 'Guru, kelas, laporan, dan monitoring nilai.' },
-    { key: 'siswa', label: 'Siswa', email: 'siswa@citra.sch.id', password: 'siswa123', icon: Users, warna: '#be123c', desc: 'Materi, tugas, quiz, dan nilai pribadi.' },
-  ];
+import { LogIn, ArrowLeft, Sparkles, MonitorPlay, ClipboardCheck, FileText } from 'lucide-react';
 
 export default function Login() {
-  const [step, setStep] = useState<'pilih' | 'login'>('pilih');
-  const [role, setRole] = useState<Role>('guru');
+  const [step, setStep] = useState<'intro' | 'login'>('intro');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const aktif = ROLES.find(r => r.key === role)!;
+  /** Slide pembuka: penjelasan singkat LMS. Tampil sebelum form login. */
+  function Intro() {
+    return (
+      <div className="intro-gate">
+        <div className="intro-badge">
+          <Sparkles size={13} /> Learning Management System
+        </div>
+        <div className="login-logo" style={{ margin: '0 auto 20px' }}>CN</div>
+        <h1>LMS SMK Citra Negara</h1>
+        <p className="muted" style={{ textAlign: 'center', maxWidth: 520, margin: '0 auto 28px', lineHeight: 1.7 }}>
+          Satu platform untuk belajar mengajar: guru membagikan materi, memberi
+          tugas dan quiz, lalu menilai siswa. Semua nilai terkumpul rapi dan bisa
+          dimonitor kepala sekolah &amp; kurikulum dalam satu tempat.
+        </p>
 
-  function pilihRole(r: (typeof ROLES)[number]) {
-    setRole(r.key);
-    setEmail(r.email);
-    setPassword(r.password);
-    setError('');
-    setStep('login');
+        <div className="intro-grid">
+          <div className="intro-item" style={{ ['--aksen' as any]: '#0d9488' }}>
+            <span className="intro-ico"><MonitorPlay size={18} /></span>
+            <b>Materi &amp; Tugas</b>
+            <span>Guru unggah materi per mapel, siswa membaca dan mengerjakan tugas/quiz langsung dari dashboard.</span>
+          </div>
+          <div className="intro-item" style={{ ['--aksen' as any]: '#b45309' }}>
+            <span className="intro-ico"><ClipboardCheck size={18} /></span>
+            <b>Penilaian</b>
+            <span>Nilai terekam otomatis tiap pengumpulan. Guru tinggal mengoreksi dan mengecek progres per kelas.</span>
+          </div>
+          <div className="intro-item" style={{ ['--aksen' as any]: '#1d4ed8' }}>
+            <span className="intro-ico"><FileText size={18} /></span>
+            <b>Laporan</b>
+            <span>Kurikulum dan kepala sekolah memantau rekap nilai tiap guru, kelas, dan mata pelajaran.</span>
+          </div>
+        </div>
+
+        <button type="button" className="btn btn-primary intro-cta" onClick={() => { setStep('login'); setError(''); }}>
+          Mulai <ArrowLeft size={16} style={{ transform: 'rotate(180deg)' }} />
+        </button>
+        <p className="muted" style={{ fontSize: 11, textAlign: 'center', marginTop: 14 }}>
+          Gunakan email dan password yang diberikan sekolah untuk masuk.
+        </p>
+      </div>
+    );
   }
 
-  async function submit(e: FormEvent, pwd?: string) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError('');
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: pwd ?? password }),
+      body: JSON.stringify({ email, password }),
     });
     const d = await res.json();
     if (!res.ok) {
@@ -56,67 +69,34 @@ export default function Login() {
       setLoading(false);
       return;
     }
+    // Router dashboard sudah menentukan halaman sesuai role akun
+    // (siswa/guru/kepsek/kurikulum/admin), jadi tidak perlu pemilihan role.
     router.push('/');
     router.refresh();
   }
 
   return (
     <div className="login-page">
-      <div className={step === 'pilih' ? 'role-gate' : 'login-card'}>
-        {step === 'pilih' ? (
-          <>
-            <div className="login-logo" style={{ margin: '0 auto 18px' }}>CN</div>
-            <h1 style={{ marginBottom: 4, textAlign: 'center' }}>LMS SMK Citra Negara</h1>
-            <p className="muted" style={{ textAlign: 'center', marginBottom: 26 }}>
-              Pilih role untuk masuk. Akun dan password akan terisi otomatis.
-            </p>
-
-            <div className="role-grid">
-              {ROLES.map(r => {
-                const Icon = r.icon;
-                return (
-                  <button
-                    key={r.key}
-                    type="button"
-                    className="role-card"
-                    onClick={() => pilihRole(r)}
-                  >
-                    <span className="role-icon" style={{ background: `${r.warna}15`, color: r.warna }}>
-                      <Icon size={22} />
-                    </span>
-                    <span className="role-nama">{r.label}</span>
-                    <span className="role-desc">{r.desc}</span>
-                    <span className="role-email">{r.email}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="card mt" style={{ background: '#f8fafc' }}>
-              <b style={{ fontSize: 13 }}>Tentang role</b>
-              <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.8, color: 'var(--muted)' }}>
-                Setiap role punya menu dan hak akses berbeda. Admin mengelola seluruh data,
-                Guru membuat materi/tugas/quiz dan memberi nilai, sedangkan Siswa hanya
-                melihat materinya sendiri.
-              </div>
-            </div>
-          </>
+      <div className={step === 'intro' ? 'intro-gate intro-gate-shell' : 'login-card'}>
+        {step === 'intro' ? (
+          <Intro />
         ) : (
           <>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               style={{ marginBottom: 14 }}
-              onClick={() => { setStep('pilih'); setError(''); }}
+              onClick={() => { setStep('intro'); setError(''); }}
             >
-              <ArrowLeft size={14} /> Ganti role
+              <ArrowLeft size={14} /> Kembali
             </button>
 
-            <div className="login-logo" style={{ background: aktif.warna, display: 'inline-grid' }}>
-              {(() => { const I = aktif.icon; return <I size={24} />; })()}
-            </div>
-            <h1 style={{ marginBottom: 4 }}>Login sebagai {aktif.label}</h1>
-            <p className="muted">{aktif.desc}</p>
+            <div className="login-logo" style={{ display: 'inline-grid' }}>CN</div>
+            <h1 style={{ marginBottom: 4 }}>Masuk ke akun Anda</h1>
+            <p className="muted">
+              Gunakan email dan password yang diberikan oleh sekolah. Sistem
+              otomatis mengarahkan Anda ke dashboard sesuai peran akun.
+            </p>
 
             {error && <div className="alert mb">{error}</div>}
 
@@ -128,6 +108,7 @@ export default function Login() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="nama@sekolah.id"
+                  autoComplete="username"
                 />
               </div>
               <div>
@@ -137,6 +118,7 @@ export default function Login() {
                   className="input"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
+                  autoComplete="current-password"
                 />
               </div>
               <button className="btn btn-primary" disabled={loading}>
@@ -144,23 +126,8 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="card mt" style={{ background: '#f8fafc' }}>
-              <b style={{ fontSize: 13 }}>Akun demo</b>
-              <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.8 }}>
-                <div>{aktif.email} / {aktif.password}</div>
-                <div className="muted" style={{ marginTop: 4 }}>
-                  Ingin pindah role tanpa logout? Tekan &quot;Ganti role&quot; di atas.
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                style={{ marginTop: 12 }}
-                disabled={loading}
-                onClick={e => submit(e as any, aktif.password)}
-              >
-                <Building2 size={14} /> Login cepat sebagai {aktif.label}
-              </button>
+            <div className="muted" style={{ fontSize: 11, marginTop: 16, textAlign: 'center' }}>
+              Belum punya akun? Hubungi admin sekolah untuk mendapatkan akses.
             </div>
           </>
         )}
