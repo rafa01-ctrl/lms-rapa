@@ -26,6 +26,19 @@ export async function getSession(): Promise<Session | null> {
   catch { return null; }
 }
 
+/**
+ * Session yang divalidasi ke database. Dipakai halaman dashboard supaya
+ * cookie bekas run dev sebelumnya (database in-memory di-seed ulang, ID user
+ * berubah) otomatis dianggap tidak valid dan user diarahkan ke /login.
+ */
+export async function getValidSession(): Promise<Session | null> {
+  const session = await getSession();
+  if (!session) return null;
+  await connectDB();
+  const user = await User.findById(session.id).lean();
+  return user ? session : null;
+}
+
 /** Dilempar saat role tidak diizinkan; route menangkapnya dan mengubah ke 403 yang rapi. */
 export class Unauthorized extends Error { }
 

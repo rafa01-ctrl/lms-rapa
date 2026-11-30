@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises';
+
 const BASE = 'http://localhost:3000';
 
 async function login(page, email, password) {
@@ -11,6 +13,7 @@ async function login(page, email, password) {
 }
 
 export default async function run(page) {
+  await mkdir('screenshots/reference', { recursive: true });
   const out = {};
 
   // ---------- SISWA ----------
@@ -32,7 +35,7 @@ export default async function run(page) {
   }
   await page.goto(BASE + '/siswa/materi', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
-  await page.screenshot({ path: 'shot-siswa-materi.png' });
+  await page.screenshot({ path: 'screenshots/reference/shot-siswa-materi.png' });
 
   // ---------- GURU ----------
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
@@ -57,7 +60,7 @@ export default async function run(page) {
   }
   await page.goto(BASE + '/guru/nilai', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(3000);
-  await page.screenshot({ path: 'shot-guru-nilai.png' });
+  await page.screenshot({ path: 'screenshots/reference/shot-guru-nilai.png' });
 
   return out;
 }

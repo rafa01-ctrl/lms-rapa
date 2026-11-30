@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises';
+
 // QA: login sebagai setiap role lalu screenshot halaman utama tiap role.
 // node <skill>/browser.mjs http://localhost:3000/login --script ./qa-shots.mjs
 const ROLES = ['admin', 'guru', 'siswa', 'kurikulum', 'kepsek'];
@@ -10,6 +12,7 @@ const PAGES = {
 };
 
 export default async function run(page, ui) {
+  await mkdir('screenshots/qa', { recursive: true });
   const base = new URL(page.url()).origin;
   const out = [];
   for (const role of ROLES) {
@@ -32,7 +35,7 @@ export default async function run(page, ui) {
       await page.goto(`${base}${p}`);
       await page.waitForTimeout(1500);
       const file = `qa-${role}${p === '/' ? '' : p.replace(/\//g, '-')}.png`;
-      await page.screenshot({ path: file, fullPage: true });
+      await page.screenshot({ path: `screenshots/qa/${file}`, fullPage: true });
       const info = await page.evaluate(() => ({
         url: location.pathname,
         chars: document.body.innerText.length,

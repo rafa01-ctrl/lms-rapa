@@ -1,3 +1,5 @@
+import { mkdir } from 'node:fs/promises';
+
 const BASE = 'http://localhost:3000';
 
 async function login(page, email) {
@@ -11,16 +13,17 @@ async function login(page, email) {
 }
 
 export default async function run(page) {
+  await mkdir('screenshots/reference', { recursive: true });
   const out = {};
 
   await login(page, 'siswa@citra.sch.id');
   out.siswa = { h1: await page.locator('h1').first().innerText(), stats: await page.locator('.stat').allInnerTexts() };
-  await page.screenshot({ path: 'shot-siswa-dash.png' });
+  await page.screenshot({ path: 'screenshots/reference/shot-siswa-dash.png' });
 
   await page.context().clearCookies(BASE);
   await login(page, 'guru@citra.sch.id');
   out.guru = { h1: await page.locator('h1').first().innerText(), stats: await page.locator('.stat').allInnerTexts() };
-  await page.screenshot({ path: 'shot-guru-dash.png' });
+  await page.screenshot({ path: 'screenshots/reference/shot-guru-dash.png' });
 
   return out;
 }
