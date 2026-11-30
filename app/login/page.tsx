@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { LogIn, ArrowLeft, Sparkles, MonitorPlay, ClipboardCheck, FileText } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function Login() {
   const [step, setStep] = useState<'intro' | 'login'>('intro');
@@ -10,49 +10,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-
-  /** Slide pembuka: penjelasan singkat LMS. Tampil sebelum form login. */
-  function Intro() {
-    return (
-      <div className="intro-gate">
-        <div className="intro-badge">
-          <Sparkles size={13} /> Learning Management System
-        </div>
-        <div className="login-logo" style={{ margin: '0 auto 20px' }}>CN</div>
-        <h1>LMS SMK Citra Negara</h1>
-        <p className="muted" style={{ textAlign: 'center', maxWidth: 520, margin: '0 auto 28px', lineHeight: 1.7 }}>
-          Satu platform untuk belajar mengajar: guru membagikan materi, memberi
-          tugas dan quiz, lalu menilai siswa. Semua nilai terkumpul rapi dan bisa
-          dimonitor kepala sekolah &amp; kurikulum dalam satu tempat.
-        </p>
-
-        <div className="intro-grid">
-          <div className="intro-item" style={{ ['--aksen' as any]: '#0d9488' }}>
-            <span className="intro-ico"><MonitorPlay size={18} /></span>
-            <b>Materi &amp; Tugas</b>
-            <span>Guru unggah materi per mapel, siswa membaca dan mengerjakan tugas/quiz langsung dari dashboard.</span>
-          </div>
-          <div className="intro-item" style={{ ['--aksen' as any]: '#b45309' }}>
-            <span className="intro-ico"><ClipboardCheck size={18} /></span>
-            <b>Penilaian</b>
-            <span>Nilai terekam otomatis tiap pengumpulan. Guru tinggal mengoreksi dan mengecek progres per kelas.</span>
-          </div>
-          <div className="intro-item" style={{ ['--aksen' as any]: '#1d4ed8' }}>
-            <span className="intro-ico"><FileText size={18} /></span>
-            <b>Laporan</b>
-            <span>Kurikulum dan kepala sekolah memantau rekap nilai tiap guru, kelas, dan mata pelajaran.</span>
-          </div>
-        </div>
-
-        <button type="button" className="btn btn-primary intro-cta" onClick={() => { setStep('login'); setError(''); }}>
-          Mulai <ArrowLeft size={16} style={{ transform: 'rotate(180deg)' }} />
-        </button>
-        <p className="muted" style={{ fontSize: 11, textAlign: 'center', marginTop: 14 }}>
-          Gunakan email dan password yang diberikan sekolah untuk masuk.
-        </p>
-      </div>
-    );
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -76,62 +33,92 @@ export default function Login() {
   }
 
   return (
-    <div className="login-page">
-      <div className={step === 'intro' ? 'intro-gate intro-gate-shell' : 'login-card'}>
-        {step === 'intro' ? (
-          <Intro />
-        ) : (
-          <>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ marginBottom: 14 }}
-              onClick={() => { setStep('intro'); setError(''); }}
-            >
-              <ArrowLeft size={14} /> Kembali
-            </button>
+    <div className="login-split">
+      {/* Panel foto: hanya tampil di layar lebar */}
+      <aside className="login-side">
+        <div className="login-side-brand">
+          <span className="login-side-logo">CN</span>
+          <span>SMK Citra Negara</span>
+        </div>
+        <div className="login-side-body">
+          <p className="login-side-title">Sistem pembelajaran internal sekolah.</p>
+          <p className="login-side-text">
+            Materi, tugas, quiz, dan penilaian dikelola dalam satu tempat —
+            sesuai peran masing-masing pengguna.
+          </p>
+        </div>
+        <p className="login-side-foot">© {new Date().getFullYear()} SMK Citra Negara</p>
+      </aside>
 
-            <div className="login-logo" style={{ display: 'inline-grid' }}>CN</div>
-            <h1 style={{ marginBottom: 4 }}>Masuk ke akun Anda</h1>
-            <p className="muted">
-              Gunakan email dan password yang diberikan oleh sekolah. Sistem
-              otomatis mengarahkan Anda ke dashboard sesuai peran akun.
-            </p>
-
-            {error && <div className="alert mb">{error}</div>}
-
-            <form className="form" onSubmit={submit}>
-              <div>
-                <label className="label">Email</label>
-                <input
-                  className="input"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="nama@sekolah.id"
-                  autoComplete="username"
-                />
-              </div>
-              <div>
-                <label className="label">Password</label>
-                <input
-                  type="password"
-                  className="input"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-              </div>
-              <button className="btn btn-primary" disabled={loading}>
-                <LogIn size={17} /> {loading ? 'Memproses...' : 'Masuk'}
+      {/* Panel form */}
+      <main className="login-main">
+        <div className="login-panel">
+          {step === 'intro' ? (
+            <>
+              <h1>Selamat datang</h1>
+              <p className="login-lead">
+                Anda akan masuk ke LMS SMK Citra Negara. Setiap akun otomatis
+                diarahkan ke halaman sesuai perannya.
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary login-submit"
+                onClick={() => { setStep('login'); setError(''); }}
+              >
+                Masuk
               </button>
-            </form>
+              <p className="login-note">
+                Gunakan email dan password yang diberikan sekolah.
+              </p>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="login-back"
+                onClick={() => { setStep('intro'); setError(''); }}
+              >
+                <ArrowLeft size={15} /> Kembali
+              </button>
 
-            <div className="muted" style={{ fontSize: 11, marginTop: 16, textAlign: 'center' }}>
-              Belum punya akun? Hubungi admin sekolah untuk mendapatkan akses.
-            </div>
-          </>
-        )}
-      </div>
+              <h1>Masuk</h1>
+              <p className="login-lead">Masukkan akun yang diberikan oleh sekolah.</p>
+
+              {error && <div className="alert mb">{error}</div>}
+
+              <form className="form" onSubmit={submit}>
+                <div>
+                  <label className="label">Email</label>
+                  <input
+                    className="input"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="nama@citra.sch.id"
+                    autoComplete="username"
+                  />
+                </div>
+                <div>
+                  <label className="label">Password</label>
+                  <input
+                    type="password"
+                    className="input"
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                  />
+                </div>
+                <button className="btn btn-primary login-submit" disabled={loading}>
+                  {loading ? 'Memproses…' : 'Masuk'}
+                </button>
+              </form>
+
+              <p className="login-note">
+                Belum punya akun? Hubungi admin sekolah.
+              </p>
+            </>
+          )}
+        </div>
+      </main>
     </div>
   );
 }
