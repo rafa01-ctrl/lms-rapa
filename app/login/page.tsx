@@ -34,6 +34,7 @@ export default function Login() {
 
   return (
     <div className="login-split">
+      <div className="login-card">
       {/* Panel foto: hanya tampil di layar lebar */}
       <aside className="login-side">
         <div className="login-side-brand">
@@ -55,10 +56,11 @@ export default function Login() {
         <div className="login-panel">
           {step === 'intro' ? (
             <>
-              <h1>Selamat datang</h1>
+              <p className="login-hello">Halo, selamat datang!</p>
+              <h1>LMS Citra Negara</h1>
               <p className="login-lead">
-                Anda akan masuk ke LMS SMK Citra Negara. Setiap akun otomatis
-                diarahkan ke halaman sesuai perannya.
+                Setiap akun otomatis diarahkan ke halaman sesuai perannya —
+                siswa, guru, kurikulum, kepala sekolah, atau admin.
               </p>
               <button
                 type="button"
@@ -81,6 +83,7 @@ export default function Login() {
                 <ArrowLeft size={15} /> Kembali
               </button>
 
+              <p className="login-hello">Halo, selamat datang!</p>
               <h1>Masuk</h1>
               <p className="login-lead">Masukkan akun yang diberikan oleh sekolah.</p>
 
@@ -119,6 +122,7 @@ export default function Login() {
           )}
         </div>
       </main>
+      </div>
     </div>
   );
 }
