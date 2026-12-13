@@ -16,6 +16,7 @@ export async function GET() {
     const quizzes = await Quiz.find(query)
       .populate('teacherId', 'name')
       .populate('subjectId', 'name')
+      .populate('classIds', 'name')
       .sort({ createdAt: -1 })
       .lean();
 

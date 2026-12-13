@@ -22,10 +22,18 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const b = await req.json();
   for (const k of EDITABLE) {
     if (b[k] === undefined) continue;
-    (doc as any)[k] = b[k] === '' ? (k === 'classIds' ? [] : null) : b[k];
+    // Kolom multipilihan (classIds) harus tetap array; '' atau array kosong -> kosongkan.
+    if (k === 'classIds') {
+      const ids = Array.isArray(b[k]) ? b[k].filter(Boolean) : (b[k] === '' ? [] : [b[k]]);
+      (doc as any)[k] = ids;
+      continue;
+    }
+    (doc as any)[k] = b[k] === '' ? null : b[k];
   }
   await doc.save();
-  return NextResponse.json(await doc.populate('teacherId', 'name'));
+  return NextResponse.json(
+    await doc.populate([{ path: 'teacherId', select: 'name' }, { path: 'classIds', select: 'name' }]),
+  );
 }
 
 export async function DELETE(_req: Request, { params }: Ctx) {

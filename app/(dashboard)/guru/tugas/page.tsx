@@ -19,7 +19,7 @@ export default function Page() {
       fields={[
         { name: 'title', label: 'Judul', required: true },
         { name: 'description', label: 'Deskripsi', type: 'textarea' },
-        { name: 'dueDate', label: 'Deadline', type: 'date' },
+        { name: 'dueDate', label: 'Deadline', type: 'date', withTime: true },
         { name: 'subjectId', label: 'Mata pelajaran', options: mapel },
         { name: 'classIds', label: 'Ditugaskan ke kelas', type: 'multiselect', options: kelas },
         { name: 'attachmentUrl', label: 'Link lampiran', type: 'url' },

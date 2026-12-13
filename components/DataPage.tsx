@@ -1,6 +1,6 @@
 ﻿"use client";
 import { useEffect, useState } from 'react';
-import { Pencil, Trash2, Plus, X, Search } from 'lucide-react';
+import { Pencil, Trash2, Plus, X, Search, Send } from 'lucide-react';
 
 export type Field = {
   name: string;
@@ -10,13 +10,38 @@ export type Field = {
   required?: boolean;
   /** Wajib diisi juga saat edit (default: false bila ada `requiredOnCreate`). */
   requiredOnEdit?: boolean;
-  /** Wajib saat create, opsional saat edit â€” mis. password. */
+  /** Wajib saat create, opsional saat edit — mis. password. */
   requiredOnCreate?: boolean;
   /** Kolom select atau textarea. */
   options?: { value: string; label: string }[];
   /** Kolom ObjectId; nilai diambil dari list yang sudah dipopulate, mis. "classId.name". */
   fromRow?: string;
+  /** Untuk field type="date": tampilkan sekaligus input jam (nilai dikirim sebagai ISO). */
+  withTime?: boolean;
 };
+
+/** "2026-12-01T10:00:00.000Z" -> "2026-12-01" untuk <input type="date">. */
+function toDateInput(v: any) {
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return typeof v === 'string' ? v.slice(0, 10) : '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** "2026-12-01T10:00:00.000Z" -> nilai untuk <input type="datetime-local"> ("2026-12-01T17:00"). */
+function toDateTimeInput(v: any) {
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Nilai <input type="date"|"datetime-local"> (waktu lokal) -> ISO string agar jamnya tersimpan. */
+function fromDateInput(v: string) {
+  if (!v) return v;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? v : d.toISOString();
+}
 
 type Props = {
   title: string;
@@ -37,13 +62,24 @@ type Props = {
   defaultSearchColumn?: string;
   /** Query tambahan yang ditempel di endpoint, mis. "role=siswa" supaya tabel hanya menampilkan role itu. */
   fixedQuery?: string;
+  /**
+   * Tombol aksi tambahan per baris, mis. "Teruskan" pada pengumuman.
+   * `disabled` mengembalikan alasan dinonaktifkan (string) atau true, atau falsy bila aktif.
+   */
+  rowActions?: {
+    label: string;
+    /** URL tujuan PATCH. Boleh memakai {id} sebagai placeholder. */
+    href: string;
+    disabled?: (row: any) => string | boolean;
+    confirmText?: (row: any) => React.ReactNode;
+  };
 };
 
 export default function DataPage({
   title, endpoint, description, columns,
   canCreate = false, canEdit = false, canDelete = false,
   createLabel = 'Tambah', fields = [], defaults = {}, idKey = 'name',
-  searchPlaceholder, defaultSearchColumn = '', fixedQuery = '',
+  searchPlaceholder, defaultSearchColumn = '', fixedQuery = '', rowActions,
 }: Props) {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +92,30 @@ export default function DataPage({
   const [search, setSearch] = useState('');
   const [searchCol, setSearchCol] = useState(defaultSearchColumn);
   const [confirm, setConfirm] = useState<any>(null);
+  const [confirmAction, setConfirmAction] = useState<any>(null);
+
+  /** Jalankan aksi tambahan (mis. meneruskan pengumuman) lalu muat ulang tabel. */
+  async function runRowAction() {
+    if (!confirmAction) return;
+    setBusy(true);
+    try {
+      const { row } = confirmAction;
+      const href = rowActions!.href.replace('{id}', String(row._id));
+      const r = await fetch(href, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const d = await r.json();
+      if (!r.ok) {
+        setMsg({ text: d.error || 'Gagal menjalankan aksi', ok: false });
+        setBusy(false); setConfirmAction(null); return;
+      }
+      setConfirmAction(null);
+      setMsg({ text: `${rowActions!.label} berhasil`, ok: true });
+      await load();
+    } catch {
+      setMsg({ text: 'Terjadi kesalahan jaringan', ok: false });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function load() {
     try {
@@ -86,14 +146,25 @@ export default function DataPage({
     setEditingId(String(row._id));
     const seed: any = { ...defaults };
     for (const f of fields) {
-      if (f.fromRow) {
-        const v = f.fromRow.split('.').reduce((a, k) => a?.[k], row);
-        seed[f.name] = v && typeof v === 'object' ? (v._id ?? '') : (v ?? '');
+      const raw = f.fromRow ? f.fromRow.split('.').reduce((a, k) => a?.[k], row) : row[f.name];
+      // Hasil populate Mongoose bisa berupa objek dokumen ({_id, name}) atau plain object.
+      // Ambil _id-nya supaya select/multiselect tetap mencocokkan opsi yang benar.
+      const rawId = raw && typeof raw === 'object' && !Array.isArray(raw) && raw._id !== undefined
+        ? String(raw._id)
+        : (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.id !== undefined ? String(raw.id) : '');
+      if (f.type === 'multiselect' || Array.isArray(raw)) {
+        // Multiselect butuh array _id; kolom array lain diedit sebagai teks dipisah koma.
+        const ids = Array.isArray(raw)
+          ? raw.map((x: any) => String(x && typeof x === 'object' ? (x._id ?? x.value ?? '') : x)).filter(Boolean)
+          : [];
+        seed[f.name] = f.type === 'multiselect' ? ids : ids.join(', ');
+      } else if (f.type === 'date' || f.type === 'datetime-local') {
+        // <input type="date"> hanya menerima "YYYY-MM-DD"; ISO penuh membuat kolom tampak kosong.
+        seed[f.name] = f.withTime || f.type === 'datetime-local' ? toDateTimeInput(raw) : toDateInput(raw);
+      } else if (f.fromRow || (raw && typeof raw === 'object')) {
+        seed[f.name] = rawId;
       } else if (f.name === 'password') {
         seed[f.name] = '';
-      } else if (Array.isArray(row[f.name])) {
-        // Kolom array (mis. targetRoles) diedit sebagai teks dipisah koma.
-        seed[f.name] = row[f.name].join(', ');
       } else {
         seed[f.name] = row[f.name] ?? '';
       }
@@ -125,10 +196,17 @@ export default function DataPage({
     try {
       const isEdit = modal === 'edit';
       const url = isEdit ? `${endpoint}/${editingId}` : endpoint;
+      // Ubah nilai input tanggal/jam lokal menjadi ISO supaya tersimpan utuh di server.
+      const payload: any = { ...form };
+      for (const f of fields) {
+        if ((f.type === 'date' || f.type === 'datetime-local') && typeof payload[f.name] === 'string') {
+          payload[f.name] = fromDateInput(payload[f.name]);
+        }
+      }
       const r = await fetch(url, {
         method: isEdit ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const d = await r.json();
       if (!r.ok) { setMsg({ text: d.error || 'Gagal menyimpan', ok: false }); setBusy(false); return; }
@@ -164,8 +242,15 @@ export default function DataPage({
   function val(row: any, key: string) {
     const v = key.split('.').reduce((a, k) => a?.[k], row);
     if (Array.isArray(v)) return v.map((x: any) => (x && typeof x === 'object' ? (x.name ?? x._id) : x)).join(', ');
-    if (v && typeof v === 'object') return String(v.name ?? v._id ?? 'â€”');
-    return v === undefined || v === null || v === '' ? 'â€”' : String(v);
+    if (v && typeof v === 'object') return String(v.name ?? v._id ?? '—');
+    // Stempel waktu (mis. deadline tugas) ditampilkan dalam format lokal yang enak dibaca.
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) {
+      const d = new Date(v);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+    }
+    return v === undefined || v === null || v === '' ? '—' : String(v);
   }
 
   const term = search.trim().toLowerCase();
@@ -175,7 +260,7 @@ export default function DataPage({
         : columns.some(c => val(r, c.key).toLowerCase().includes(term))))
     : rows;
 
-  const hasActions = canEdit || canDelete;
+  const hasActions = canEdit || canDelete || !!rowActions;
 
   return (
     <>
@@ -291,6 +376,13 @@ export default function DataPage({
                       value={form[f.name] ?? ''}
                       onChange={e => setForm({ ...form, [f.name]: e.target.value })}
                     />
+                  ) : f.type === 'date' && f.withTime ? (
+                    <input
+                      className="input"
+                      type="datetime-local"
+                      value={form[f.name] ?? ''}
+                      onChange={e => setForm({ ...form, [f.name]: e.target.value })}
+                    />
                   ) : (
                     <input
                       className="input"
@@ -332,6 +424,24 @@ export default function DataPage({
         </div>
       )}
 
+      {confirmAction && (
+        <div className="modal-backdrop" onClick={() => setConfirmAction(null)}>
+          <div className="card modal-card narrow" onClick={e => e.stopPropagation()}>
+            <h2 className="card-title mb">{rowActions!.label}</h2>
+            <p className="muted">
+              {rowActions!.confirmText?.(confirmAction.row)
+                ?? <>Yakin ingin {rowActions!.label.toLowerCase()} <b>{val(confirmAction.row, idKey)}</b>?</>}
+            </p>
+            <div className="actions mt">
+              <button className="btn btn-primary" onClick={runRowAction} disabled={busy}>
+                {busy ? 'Memproses...' : rowActions!.label}
+              </button>
+              <button className="btn btn-ghost" onClick={() => setConfirmAction(null)} disabled={busy}>Batal</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="card table-wrap">
         <table className="table">
           <thead>
@@ -347,6 +457,19 @@ export default function DataPage({
                 {hasActions && (
                   <td className="col-aksi">
                     <div className="row-actions">
+                      {rowActions && (() => {
+                        const alasan = rowActions.disabled?.(row);
+                        return (
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => setConfirmAction({ row })}
+                            disabled={!!alasan}
+                            title={typeof alasan === 'string' ? alasan : rowActions.label}
+                          >
+                            <Send size={14} /> <span className="aksi-label">{rowActions.label}</span>
+                          </button>
+                        );
+                      })()}
                       {canEdit && (
                         <button className="btn btn-ghost btn-sm" onClick={() => openEdit(row)} title="Ubah">
                           <Pencil size={14} /> <span className="aksi-label">Ubah</span>

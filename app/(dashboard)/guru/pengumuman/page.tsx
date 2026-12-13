@@ -1,40 +1,41 @@
-﻿"use client";
+"use client";
 import DataPage from '@/components/DataPage';
-import { useOptions } from '@/components/useOptions';
 
 /**
- * targetRoles berupa array role tujuan. Form memakai input teks,
- * jadi guru mengetik role dipisah koma, mis: "siswa, guru".
- * Kosongkan bila pengumuman untuk semua pengguna.
+ * Kotak masuk pengumuman guru.
+ * Pengumuman dari Kepala Sekolah / Kurikulum masuk ke sini dulu (status "menunggu"),
+ * lalu guru meneruskan ke siswa lewat tombol "Teruskan".
+ * Guru tidak membuat pengumuman baru — hanya kepsek dan kurikulum yang bisa.
  */
 export default function Page() {
-  const kelas = useOptions('/api/classes');
-
   return (
     <DataPage
       title="Pengumuman Guru"
-      description="Buat pengumuman untuk siswa/kelas. Anda hanya bisa mengubah dan menghapus pengumuman milik sendiri."
+      description="Pengumuman dari Kepala Sekolah dan Kurikulum masuk ke sini dulu. Teruskan ke siswa setelah dibaca."
       endpoint="/api/announcements"
-      canCreate canEdit canDelete
-      createLabel="Buat Pengumuman"
       idKey="title"
       searchPlaceholder="Cari pengumuman berdasarkan judul atau isi..."
-      fields={[
-        { name: 'title', label: 'Judul', required: true },
-        { name: 'content', label: 'Isi pengumuman', type: 'textarea', required: true },
-        { name: 'targetRoles', label: 'Ditujukan ke (pisahkan dengan koma)', options: [
-          { value: 'siswa', label: 'siswa' },
-          { value: 'guru', label: 'guru' },
-        ] },
-        { name: 'classIds', label: 'Kelas tujuan', type: 'multiselect', options: kelas },
-      ]}
       columns={[
         { key: 'title', label: 'Judul' },
         { key: 'content', label: 'Isi' },
-        { key: 'targetRoles', label: 'Ditujukan ke' },
+        { key: 'authorId.name', label: 'Dari' },
         { key: 'classIds', label: 'Kelas' },
-        { key: 'authorId.name', label: 'Penulis' },
+        { key: 'statusLabel', label: 'Status' },
+        { key: 'diteruskanBy.name', label: 'Diteruskan oleh' },
       ]}
+      rowActions={{
+        label: 'Teruskan',
+        href: '/api/announcements/{id}?action=teruskan',
+        // Sudah diteruskan / bukan pengumuman kepsek-kurikulum -> tombol mati.
+        disabled: (row: any) =>
+          row.status !== 'menunggu' ? 'Pengumuman ini sudah diteruskan ke siswa' : false,
+        confirmText: (row: any) => (
+          <>
+            Teruskan pengumuman <b>{row.title}</b> ke siswa
+            {row.classIds?.length ? ' kelas tujuan?' : ' (semua kelas)?'}
+          </>
+        ),
+      }}
     />
   );
 }
