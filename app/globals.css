@@ -434,8 +434,10 @@ body{
 
 /* Sidebar: tombol tutup hanya untuk menu mobile, dan brand jangan terlipat
    di samping tombol tersebut saat sidebar terbuka di layar kecil. */
-.sidebar .brand{min-width:0}
-.sidebar .brand-row{position:relative}
+.sidebar .brand{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.sidebar .brand-text{display:block;min-width:0}
+.sidebar .brand small{margin-top:4px}
+.sidebar .brand-row{position:relative;align-items:flex-start}
 .sidebar .sidebar-close{display:none;flex:0 0 auto;padding:6px 8px;line-height:0;color:#cbd5e1}
 @media(max-width:900px){
   .sidebar .sidebar-close{display:inline-flex;align-items:center;justify-content:center}
