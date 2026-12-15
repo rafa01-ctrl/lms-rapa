@@ -14,6 +14,24 @@ export type Field = {
   requiredOnCreate?: boolean;
   /** Kolom select atau textarea. */
   options?: { value: string; label: string }[];
+  /**
+   * Untuk field ber-opsi saat Tambah: sembunyikan opsi yang nilainya sudah ada di tabel.
+   * `optionValue` dipakai sebagai kunci pembanding (default: nama field).
+   */
+  skipExisting?: boolean;
+  optionValue?: string;
+  /**
+   * Izinkan isi manual untuk field ber-opsi (mis. mapel baru): tampilkan pilihan
+   * "Tulis manual" yang mengganti select menjadi input teks biasa.
+   */
+  allowManual?: boolean;
+  /** Placeholder input manual (default: label field). */
+  manualPlaceholder?: string;
+  /**
+   * Field yang terisi otomatis dari pilihan `optionFill` (mis. `['code', 'description']`).
+   * Input field-field ini disembunyikan dari form saat create/edit.
+   */
+  optionFillFor?: string[];
   /** Kolom ObjectId; nilai diambil dari list yang sudah dipopulate, mis. "classId.name". */
   fromRow?: string;
   /** Untuk field type="date": tampilkan sekaligus input jam (nilai dikirim sebagai ISO). */
@@ -63,6 +81,19 @@ type Props = {
   /** Query tambahan yang ditempel di endpoint, mis. "role=siswa" supaya tabel hanya menampilkan role itu. */
   fixedQuery?: string;
   /**
+   * Isi sebagian field otomatis saat user memilih salah satu opsi di field ber-opsi.
+   * Contoh: di halaman pelajaran, pilih mapel dari daftar -> nama, kode, deskripsi ikut terisi.
+   */
+  optionFill?: (field: string, optionValue: string) => Record<string, any>;
+  /**
+   * Field yang terisi otomatis dari pilihan `optionFill` (mis. `['code', 'description']`).
+   * Input field-field ini disembunyikan dari form saat create/edit, lalu muncul
+   * lagi ketika user beralih ke mode tulis manual pada field ber-opsi.
+   */
+  optionFillFor?: string[];
+  /** Field ber-opsi yang menjadi sumber pengisian otomatis (default: field milik `optionFillFor` pertama). */
+  optionFillSource?: string;
+  /**
    * Tombol aksi tambahan per baris, mis. "Teruskan" pada pengumuman.
    * `disabled` mengembalikan alasan dinonaktifkan (string) atau true, atau falsy bila aktif.
    */
@@ -79,7 +110,7 @@ export default function DataPage({
   title, endpoint, description, columns,
   canCreate = false, canEdit = false, canDelete = false,
   createLabel = 'Tambah', fields = [], defaults = {}, idKey = 'name',
-  searchPlaceholder, defaultSearchColumn = '', fixedQuery = '', rowActions,
+  searchPlaceholder, defaultSearchColumn = '', fixedQuery = '', rowActions, optionFill, optionFillFor, optionFillSource,
 }: Props) {
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,12 +118,36 @@ export default function DataPage({
   const [modal, setModal] = useState<null | 'create' | 'edit'>(null);
   const [editingId, setEditingId] = useState<string>('');
   const [form, setForm] = useState<any>(defaults);
+  /** Field ber-opsi yang sedang diisi manual (nilai mentah), mis. nama mapel baru. */
+  const [manual, setManual] = useState<Record<string, boolean>>({});
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState('');
   const [searchCol, setSearchCol] = useState(defaultSearchColumn);
   const [confirm, setConfirm] = useState<any>(null);
   const [confirmAction, setConfirmAction] = useState<any>(null);
+  /**
+   * Daftar opsi untuk field ber-opsi. Opsi yang nilainya sudah ada di tabel boleh
+   * disembunyikan saat create (skipExisting).
+   */
+  function fieldOptions(f: Field) {
+    const opts = f.options ?? [];
+    if (modal !== 'create' || !f.skipExisting) return opts;
+    const key = f.optionValue ?? f.name;
+    const used = new Set(rows.map(r => String(r[key] ?? '').toLowerCase()));
+    return opts.filter(o => !used.has(String(o.value).toLowerCase()));
+  }
+
+  /**
+   * Isi field form saat sebuah opsi dipilih pada field ber-opsi.
+   * Isian pada `name` (jika ada) sudah ditangani pemanggil, jadi yang dikembalikan
+   * hanya field-field lain.
+   */
+  function pickFill(fieldName: string, value: string) {
+    if (!value || !optionFill) return null;
+    const filled = optionFill(fieldName, value);
+    return Object.keys(filled).length ? filled : null;
+  }
 
   /** Jalankan aksi tambahan (mis. meneruskan pengumuman) lalu muat ulang tabel. */
   async function runRowAction() {
@@ -137,9 +192,20 @@ export default function DataPage({
   function openCreate() {
     setEditingId('');
     setForm({ ...defaults });
+    setManual({});
     setMsg(null);
     setModal('create');
   }
+
+  /** Field yang sedang diisi lewat pilihan (mis. mengisi nama/kode/deskripsi dari katalog). */
+  function isFilledByPick(f: Field) {
+    if (!optionFill || !optionFillFor?.includes(f.name)) return false;
+    // Sembunyikan hanya saat field sumbernya belum dalam mode tulis manual.
+    const source = optionFillSource ?? fields.find(x => x.allowManual)?.['name'] ?? 'name';
+    return !manual[source];
+  }
+
+
 
   /** Isi form dari baris yang dipilih agar user hanya mengubah yang perlu. */
   function openEdit(row: any) {
@@ -170,6 +236,7 @@ export default function DataPage({
       }
     }
     setForm(seed);
+    setManual({});
     setMsg(null);
     setModal('edit');
   }
@@ -339,6 +406,8 @@ export default function DataPage({
                 const wajib = modal === 'edit'
                   ? (f.requiredOnEdit ?? f.required)
                   : (f.required || f.requiredOnCreate);
+                // Field yang terisi otomatis dari pilihan tidak perlu ditampilkan.
+                if (isFilledByPick(f)) return null;
                 return (
                 <div key={f.name}>
                   <label className="label">
@@ -360,15 +429,51 @@ export default function DataPage({
                       </select>
                       <small className="muted">Tekan Ctrl untuk memilih lebih dari satu. ({Array.isArray(form[f.name]) ? form[f.name].length : 0} dipilih)</small>
                     </>
+                  ) : f.options && f.allowManual && manual[f.name] ? (
+                    <div className="flex">
+                      <input
+                        className="input"
+                        value={form[f.name] ?? ''}
+                        placeholder={f.manualPlaceholder ?? f.label}
+                        onChange={e => setForm({ ...form, [f.name]: e.target.value })}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => {
+                          setManual(m => ({ ...m, [f.name]: false }));
+                          setForm({ ...form, [f.name]: '' });
+                        }}
+                      >
+                        Pilih dari daftar
+                      </button>
+                    </div>
                   ) : f.options ? (
-                    <select
-                      className="select"
-                      value={form[f.name] ?? ''}
-                      onChange={e => setForm({ ...form, [f.name]: e.target.value })}
-                    >
-                      <option value="">-- pilih --</option>
-                      {f.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
+                    <>
+                      <select
+                        className="select"
+                        value={form[f.name] ?? ''}
+                        onChange={e => {
+                          if (e.target.value === '__manual__') {
+                            setManual(m => ({ ...m, [f.name]: true }));
+                            // Kosongkan isian otomatis sebelumnya supaya user bebas menulis manual.
+                            const reset: any = { [f.name]: '' };
+                            for (const k of optionFillFor ?? []) reset[k] = '';
+                            setForm({ ...form, ...reset });
+                            return;
+                          }
+                          setForm({
+                            ...form,
+                            [f.name]: e.target.value,
+                            ...(pickFill(f.name, e.target.value) ?? null),
+                          });
+                        }}
+                      >
+                        <option value="">-- pilih --</option>
+                        {fieldOptions(f).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                        {f.allowManual && <option value="__manual__">+ Tulis manual...</option>}
+                      </select>
+                    </>
                   ) : f.type === 'textarea' ? (
                     <textarea
                       className="textarea"
